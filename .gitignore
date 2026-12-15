@@ -9,3 +9,6 @@ __pycache__/
 # OS
 .DS_Store
 Thumbs.db
+
+# Audio recordings (>100MB GitHub limit)
+*.mp3
