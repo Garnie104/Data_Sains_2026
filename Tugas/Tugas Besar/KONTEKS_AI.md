@@ -64,3 +64,13 @@ Instruksi mengacu pada materi pertemuan 1–7 (*Slide 1–7*). Karena berkas sli
    - **Imputasi *(klarifikasi istilah `input`)*:** Kata `input` pada `Instruksi.txt` merujuk pada **Imputasi (*Imputation*)** sesuai pembahasan di `Week 6 - SMC.pdf` dan `Pertemuan 09` (penanganan *missing values* menggunakan metode *mean/median*, *arbitrary*, *end-of-tail*, atau penghapusan bila sesuai).
    - **Data Construction — One-Hot Encoding (WAJIB):** Terapkan **One-Hot Encoding** untuk fitur kategorikal nominal yang sesuai (mengacu pada `Pertemuan 09` hal. 70–75).
    - **Penyesuaian Jenis Data:** **Dilarang memaksakan teknik data citra seperti *Image Segmentation*** karena dataset yang digunakan adalah data tabular, bukan gambar.
+
+---
+
+## 5. Catatan Penguncian Tubes 1 & Peta Jalan Fitur Tubes 2 (UAS ML)
+- **Status Tubes 1 (Terkunci):** Buku laporan fisik Tubes 1 **sudah dikumpulkan** dengan hasil akhir `101.525 × 16` kolom (sebelum OHE) dan `101.525 × 39` kolom (setelah OHE). Pada presentasi maupun revisi slide Tubes 1, **dilarang mengubah jumlah fitur atau kolom** agar seluruh angka tetap 100% konsisten dengan laporan cetak.
+- **Peta Jalan Eksperimen Tubes 2 (UAS ML):**
+  - **Tahap 1 (*Baseline*):** Melatih dan membandingkan kandidat model klasifikasi `collision_severity` (*Fatal / Serious / Slight*) menggunakan 39 kolom hasil Tubes 1 (ingat: buang `collision_index` dari matriks `X` sebelum *training*).
+  - **Tahap 2 (*Feature Engineering* Tambahan):** Menguji penambahan fitur agregasi biner/hitung dari tabel `Vehicle` tanpa merusak struktur `1 baris = 1 kejadian` dan tanpa membuang baris `-1`/`3`, antara lain `ada_mobil`, `ada_motor`, `ada_sepeda`, `ada_truk_bus` (dari `vehicle_type`) serta `jml_supir_pria`, `jml_supir_wanita`, `jml_supir_kabur_kosong` (dari `sex_of_driver`), plus opsi fitur bersih `Collision` (`first_road_class`, `junction_detail`).
+  - **Validasi *Deployment* Aplikasi:** Sebelum men-*deploy* 1 model terbaik, periksa risiko *post-event leakage* pada `number_of_casualties` (wajib dikeluarkan jika aplikasinya berkonsep prediksi risiko pra-berkendara, dan wajib dibandingkan dengan/tanpa fitur tersebut jika berkonsep *post-incident triage*).
+- **Referensi Rincian Audit & Jawaban Lisan:** Lihat [ANALISIS_ARAHAN_TUBES_3_DESEMBER.md](file:///c:/Users/daffa/Documents/semester%207/Data%20Sains%20Kecelakaan/Tugas/Tugas%20Besar/ANALISIS_ARAHAN_TUBES_3_DESEMBER.md) **Bagian 3.4** (poin 6) dan **Bagian 4.2**.

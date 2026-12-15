@@ -63,6 +63,7 @@ Pak Surya secara terbuka menceritakan evaluasi dari 3 kelompok pertama yang tela
   3. *Mengapa imputasi memakai Median & Modus, bukan Mean?* (Karena fitur numerik memiliki *outlier* ekstrem yang dipertahankan — seperti kapasitas mesin hingga `48.000 cc` — sehingga Median lebih tahan/*robust* dibanding Mean).
   4. *Mengapa `collision_severity` tidak ikut di-One-Hot Encoding?* (Karena bertipe ordinal `1=Fatal, 2=Serious, 3=Slight` sekaligus menjadi variabel target `y`).
   5. *Mengapa `road_type` tidak dimasukkan ke heatmap korelasi padahal nilainya angka?* (Karena angkanya sekadar kode kategori nominal, bukan urutan numerik besar-kecil).
+  6. *Mengapa dari tabel `Vehicle` hanya diambil `age_of_driver` dan `engine_capacity_cc` (mengapa `vehicle_type` atau `sex_of_driver` tidak dimasukkan di Tubes 1)?* (Karena **69,6%** atau `70.684` dari `101.525` kecelakaan melibatkan `≥ 2` kendaraan. Kolom numerik murni seperti `age_of_driver` dan `engine_capacity_cc` bisa langsung dirata-ratakan/`mean` per kejadian tanpa bentrok, sedangkan kolom kategori seperti `vehicle_type` dan `sex_of_driver` akan bentrok jika 1 kecelakaan melibatkan mobil vs. motor atau supir pria vs. wanita. Selain itu, `sex_of_driver` memiliki 4 kode [`1`=Pria, `2`=Wanita, `3`=Tidak diketahui `11,0%`, `-1`=Kosong `2,3%`] sehingga jika baris `-1`/`3` dihapus akan menghilangkan `22.011` kejadian nyata/`21,68%` data termasuk seluruh kasus tabrak lari dan tabrakan mobil parkir).
 
 ---
 
@@ -82,6 +83,33 @@ Pak Surya meminta mahasiswa **segera mencicil Tubes 2 secara paralel** (`01:58`,
 4. **Deployment Hanya untuk 1 Metode Terbaik (Belajar Mandiri):**
    * Dari metode A–E yang diuji, **cukup *deploy* metode terbaik saja** (misalnya metode `D`) ke dalam aplikasi yang bisa dijalankan — bebas memilih **Web App, Mobile App, atau Desktop App** (`03:20`).
    * Pak Surya menegaskan bahwa **materi teknis *deployment* tidak akan diajarkan di kelas**, sehingga kelompok perlu menyiapkannya secara mandiri (misal menyimpan model terbaik ke `.pkl`/`.joblib` lalu membungkusnya dengan antarmuka web sederhana seperti Streamlit/Flask/FastAPI atau desktop/mobile app).
+
+### 4.2. Catatan Audit Fitur & Strategi *Feature Engineering* untuk **Tubes 2 (UAS ML)**
+
+1. **Penguncian Tubes 1 vs. Pengembangan Tubes 2:**
+   * Buku laporan fisik Tubes 1 **sudah dikumpulkan** dengan struktur terkunci (`15` parameter inti $\to$ `101.525 × 16` kolom $\to$ `101.525 × 39` kolom pasca-OHE). Oleh karena itu, **jangan mengubah jumlah fitur atau kolom pada materi presentasi Tubes 1** agar tetap konsisten dengan laporan cetak.
+   * Seluruh ide penambahan atau peracikan fitur baru disimpan khusus sebagai bahan eksperimen peningkatan performa pada **Tubes 2 (UAS ML)**.
+
+2. **Target Proyek Utama Tubes 2:**
+   * **Klasifikasi Multi-Kelas Tingkat Keparahan Kecelakaan (`collision_severity`):** `1 = Fatal` (`1,43%`), `2 = Serious` (`24,81%`), `3 = Slight` (`73,76%`), lalu men-*deploy* 1 model terbaik ke aplikasi (Web/Mobile/Desktop).
+   * *(Catatan alternatif: jika ingin membuat fitur tambahan berupa Clustering Hotspot Peta pada UAS, wajib mengekstrak ulang kolom `latitude` & `longitude` dari CSV `Collision` asli).*
+
+3. **Ringkasan Audit Kolom yang Memang Wajib Dibuang di Tubes 2:**
+   * **Kosong parah (`-1` 43%–100%):** `local_authority_district` (`100%`), `age_of_vehicle` (`100%`), seluruh kolom `*_historic` (`86,5%–87,8%`), `special_conditions_at_site` (`86,54%`), dan `junction_control` (`43,82%`).
+   * ***Target Leakage* & Informasi Pasca-Tabrakan *(haram masuk fitur `X`)*:** `enhanced_severity_collision`, `collision_injury_based`, `collision_adjusted_severity_serious`, `collision_adjusted_severity_slight`, `did_police_officer_attend_scene_of_accident`, rincian tingkat luka dari tabel `Casualty`, serta kolom mekanisme pasca-tabrakan (`first_point_of_impact`, `skidding_and_overturning`, `vehicle_leaving_carriageway`).
+   * **Konstan, ID Unik & Redundan:** `collision_year` (`100%` bernilai `2025`), `collision_ref_no`, `vehicle_reference`, `collision_index` (**wajib dihapus dari matriks fitur `X` sebelum *training* ML**), `age_band_of_driver`, serta `location_easting_osgr`/`location_northing_osgr`.
+   * **Kardinalitas tinggi & kode administrasi spesifik UK *(bikin dimensi OHE meledak dan mustahil diinput user di aplikasi)*:** `lsoa_of_accident_location` (`>1.000`), `lsoa_of_driver` (`>1.000`), `first_road_number`/`second_road_number` (`>1.000`), `generic_make_model` (`777` model), `local_authority_ons_district` (`351`), `local_authority_highway` (`208`), dan `police_force` (`44`).
+
+4. **Cara Benar Mengolah Fitur Kategori `Vehicle` untuk Eksperimen Tubes 2 (*Baseline* vs. *Feature Engineering*):**
+   * **Eksperimen 1 (*Baseline*):** Latih dan bandingkan kandidat model menggunakan **39 kolom hasil Tubes 1** terlebih dahulu.
+   * **Eksperimen 2 (*Feature Engineering* Tambahan):** Karena `69,6%` kecelakaan melibatkan `≥ 2` kendaraan, **jangan** memberi kode urutan palsu `0, 1, 2, 3` (*Label Encoding*) pada `vehicle_type` dan **jangan** menghapus baris berkode `-1`/`3` pada `sex_of_driver`. Gunakan **agregasi *flag* biner (`0`/`1`) atau hitung jumlah (*count*) per `collision_index`** agar struktur `1 baris = 1 kecelakaan` tetap utuh (`101.525` baris):
+     * Dari `vehicle_type` (`0,80%` kosong): buat kolom biner `ada_mobil` (`0/1`), `ada_motor` (`0/1`), `ada_sepeda` (`0/1`), `ada_truk_bus` (`0/1`). Contoh: jika Mobil bertabrakan dengan Motor pada 1 kejadian $\to$ `ada_mobil = 1`, `ada_motor = 1`, `ada_sepeda = 0`, `ada_truk_bus = 0`.
+     * Dari `sex_of_driver`: buat kolom hitung `jml_supir_pria`, `jml_supir_wanita`, dan `jml_supir_kabur_kosong` (kode `3` *Not known* dan `-1` *Missing* justru tertangkap sebagai sinyal tabrak lari/kendaraan parkir tanpa kehilangan `22.011` baris).
+     * Opsional dari tabel `Collision`: uji penambahan `first_road_class` (`0,01%` kosong, `7` kelas) atau `junction_detail` (`6,60%` kosong), lalu bandingkan apakah terjadi kenaikan *Macro F1-Score* / *Recall* kelas `Fatal` & `Serious` terhadap *Baseline*.
+
+5. **Peringatan Penting Saat *Deployment* Aplikasi UAS (Cek *Leakage* `number_of_casualties`):**
+   * Jika konsep aplikasi UAS adalah **Prediksi Risiko Pra-Berkendara (*Pre-Accident Risk*)**, keluarkan `number_of_casualties` (dan evaluasi pemakaian `number_of_vehicles`) karena pengguna belum mengetahui jumlah korban sebelum kecelakaan terjadi.
+   * Jika konsep aplikasi adalah **Estimasi Keparahan Insiden Darurat (*Post-Incident Triage*)**, `number_of_vehicles` wajar dimasukkan dari laporan awal di lapangan, namun tetap bandingkan performa model **dengan vs. tanpa `number_of_casualties`** agar model tidak sekadar bergantung pada jumlah korban (*post-event proxy leakage*).
 
 ---
 
