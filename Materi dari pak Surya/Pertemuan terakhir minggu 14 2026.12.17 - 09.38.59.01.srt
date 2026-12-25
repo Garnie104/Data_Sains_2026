@@ -1,0 +1,5895 @@
+1
+00:00:00,000 --> 00:00:06,500
+Kemudian untuk satu sudut pandang yang lain, kita mengukurnya pakai presisi. Presisi ini hanya memprediksi yang benarnya saja.
+
+2
+00:00:06,500 --> 00:00:16,500
+Jadi semua data aktual yang benar itu diukur: berapa benar tebakan benarnya, berapa tebakan salahnya. Nah, itu untuk mengukur si presisi.
+
+3
+00:00:16,500 --> 00:00:29,000
+Kemudian untuk recall — nah, recall sama presisi ini sebenarnya sebelas-dua belas, ya kebalikan sedikit lah. Jadi dia mengukur kemampuan model untuk menemukan semua kasus positifnya saja.
+
+4
+00:00:29,000 --> 00:00:42,500
+Nah, untuk menentukan F1-Score, F1-Score itu sebetulnya sederhananya dia itu adalah rata-rata, tapi bukan rata-rata satu tambah dua — sori, A tambah B bagi dua, bukan itu.
+
+5
+00:00:42,500 --> 00:00:52,500
+Bukan sesederhana A + B dibagi 2, tapi dia bentuknya adalah harmonic mean antara data presisi sama data recall.
+
+6
+00:00:52,500 --> 00:01:05,500
+Nah, kita lihat sekarang: akurat dan presisi. Kalau ini ada bullseye gitu ya, ada bullseye. Untuk yang sebelah kiri, yang pertama nih,
+
+7
+00:01:05,500 --> 00:01:13,500
+itu presisinya ya betul, tapi tidak akurat. Karena dia tidak bisa menebak benar-benar, salah-salah gitu ya.
+
+8
+00:01:13,500 --> 00:01:26,000
+Tapi dia ngumpul datanya, jadi dia presisi. Akurat itu, dia minta akurat, dia akan akurat di tengah — akurat di dalam ringnya, yang dalam area kuningnya itu.
+
+9
+00:01:26,000 --> 00:01:30,500
+Kita lihat yang nomor dua: dia menyebar, tapi semuanya ada di dalam bullseye.
+
+10
+00:01:32,500 --> 00:01:36,499
+Jadi dia kita sebut, oke dia akurat, tapi dia nggak presisi.
+
+11
+00:01:36,499 --> 00:01:37,499
+Kenapa? Nggak ngumpul datanya.
+
+12
+00:01:38,499 --> 00:01:43,499
+Nah, untuk yang nomor tiga, ini yang terlihat bahwa dia tidak akurat dan tidak presisi.
+
+13
+00:01:43,499 --> 00:01:48,498
+Kenapa? Ada yang keluar, ngumpulnya nggak padat gitu ya.
+
+14
+00:01:48,498 --> 00:01:52,498
+Nah, sedangkan yang terakhir, nomor empat, dia presisi dan dia akurat.
+
+15
+00:01:52,498 --> 00:01:54,498
+Ngumpul semua di tengah, tepat gitu ya.
+
+16
+00:01:55,498 --> 00:01:57,498
+Nah, ini dia yang kita cari sebetulnya.
+
+17
+00:01:57,498 --> 00:01:59,497
+Kalau bisa, kita mendapatkan
+
+18
+00:01:59,497 --> 00:02:02,497
+Akurasinya tinggi, presisinya juga tinggi
+
+19
+00:02:02,497 --> 00:02:04,497
+Itu yang kita pengenkan
+
+20
+00:02:04,497 --> 00:02:06,497
+Gimana cara nentuinnya?
+
+21
+00:02:06,497 --> 00:02:08,497
+Kita menggunakan yang namanya Confusion Matrix
+
+22
+00:02:08,497 --> 00:02:11,496
+Nah, kalau untuk klasifikasi
+
+23
+00:02:11,496 --> 00:02:13,496
+Kita bisa menentukan bahwa
+
+24
+00:02:13,496 --> 00:02:15,496
+Ini data aslinya betul
+
+25
+00:02:15,496 --> 00:02:17,496
+Saya tebaknya betul atau salah
+
+26
+00:02:17,496 --> 00:02:20,495
+Nah, kita bisa bikin tabel seperti ini
+
+27
+00:02:23,495 --> 00:02:26,495
+Jadi, mana aktual, mana predicted
+
+28
+00:02:26,495 --> 00:02:32,494
+Kita bisa lihat kalau aktualnya positif, tebakannya positif, maka kita sebut dia dengan true positive.
+
+29
+00:02:33,494 --> 00:02:38,494
+Kalau aktualnya negatif, tebakannya positif, jadi false negative.
+
+30
+00:02:38,494 --> 00:02:41,494
+Dia salah, tapi hasil-hasilnya itu negatif.
+
+31
+00:02:42,493 --> 00:02:52,493
+Nah, ketika dia tebakannya itu negatif, aktualnya dia positif, maka dia bilang saya itu salah tebak, aslinya itu positif.
+
+32
+00:02:52,493 --> 00:02:54,492
+Maka disebut dengan false positive.
+
+33
+00:02:54,492 --> 00:02:58,492
+Nah ketika kedua-duanya salah, dia benar.
+
+34
+00:02:59,492 --> 00:03:02,492
+Nebaknya benar, tapi sebenarnya jawabannya itu salah.
+
+35
+00:03:03,492 --> 00:03:04,491
+Tebakannya tepat, jawabannya salah.
+
+36
+00:03:05,491 --> 00:03:07,491
+Maka disebut dengan true negative.
+
+37
+00:03:07,491 --> 00:03:09,491
+Salah gak true negative? Tidak.
+
+38
+00:03:09,491 --> 00:03:12,491
+Karena dia menebak yang tepat.
+
+39
+00:03:13,491 --> 00:03:14,491
+Jadi dibilang enggak, ya enggak.
+
+40
+00:03:14,491 --> 00:03:15,490
+Iya, iya, iya.
+
+41
+00:03:16,490 --> 00:03:17,490
+Nah kira-kira seperti itu.
+
+42
+00:03:17,490 --> 00:03:18,490
+Nah mungkin ini ilustrasi nih.
+
+43
+00:03:19,490 --> 00:03:22,490
+Ini ada ibu-ibu hamil ceritanya.
+
+44
+00:03:22,490 --> 00:03:25,490
+kata dokternya you are pregnant
+
+45
+00:03:25,490 --> 00:03:27,489
+perutnya udah
+
+46
+00:03:27,489 --> 00:03:28,489
+hamil, udah keliatan nih
+
+47
+00:03:28,489 --> 00:03:30,489
+ketika dokternya bilang you are pregnant
+
+48
+00:03:30,489 --> 00:03:32,489
+itu betul, keadaan itu betul
+
+49
+00:03:32,489 --> 00:03:35,489
+tapi ketika si dokternya bilang
+
+50
+00:03:35,489 --> 00:03:36,489
+kamu gak hamil
+
+51
+00:03:36,489 --> 00:03:39,488
+tapi sebenarnya perutnya udah membesar
+
+52
+00:03:39,488 --> 00:03:40,488
+nah itu
+
+53
+00:03:40,488 --> 00:03:42,488
+mencirikan bahwa oh salah
+
+54
+00:03:42,488 --> 00:03:43,488
+berarti
+
+55
+00:03:43,488 --> 00:03:45,488
+itu salah
+
+56
+00:03:45,488 --> 00:03:48,487
+berarti itu satu
+
+57
+00:03:48,487 --> 00:03:50,487
+tadi false negative
+
+58
+00:03:50,487 --> 00:03:52,487
+kemudian yang digambar kedua
+
+59
+00:03:52,487 --> 00:03:54,487
+ada bapak-bapak
+
+60
+00:03:54,487 --> 00:03:56,487
+dia bilang you're pregnant
+
+61
+00:03:56,487 --> 00:03:58,487
+kata dokternya, kan bapak laki-laki
+
+62
+00:03:58,487 --> 00:04:00,486
+gak mungkin pregnant, jadi
+
+63
+00:04:00,486 --> 00:04:02,486
+dia error, dia salah
+
+64
+00:04:02,486 --> 00:04:03,486
+gitu ya
+
+65
+00:04:03,486 --> 00:04:06,486
+jadi ini juga jadi permasalahan
+
+66
+00:04:06,486 --> 00:04:08,486
+tapi ketika
+
+67
+00:04:08,486 --> 00:04:10,485
+si dokternya bilang you're not pregnant
+
+68
+00:04:10,485 --> 00:04:12,485
+ya emang bener
+
+69
+00:04:12,485 --> 00:04:14,485
+laki-laki gak mungkin hamil
+
+70
+00:04:14,485 --> 00:04:15,485
+ceritanya gitu kan
+
+71
+00:04:15,485 --> 00:04:17,485
+sehingga ya sudah ini tepat
+
+72
+00:04:17,485 --> 00:04:20,485
+jadi sebenarnya ilustrasinya
+
+73
+00:04:20,485 --> 00:04:22,484
+Itu arahkan ke confusion matrix.
+
+74
+00:04:23,484 --> 00:04:24,484
+Nah, kita lihat akurasi.
+
+75
+00:04:24,484 --> 00:04:26,484
+Akurasi rumusnya by default itu adalah
+
+76
+00:04:26,484 --> 00:04:29,484
+semua yang ditebak dengan benar,
+
+77
+00:04:30,484 --> 00:04:31,484
+true positive dan true negative,
+
+78
+00:04:31,484 --> 00:04:32,483
+dibagi semua data.
+
+79
+00:04:33,483 --> 00:04:35,483
+Misalnya data kita ada 100,
+
+80
+00:04:35,483 --> 00:04:37,483
+maka pembagi kita ada 100.
+
+81
+00:04:38,483 --> 00:04:40,483
+Yang di atas itu hanya yang dibutuhkan saja.
+
+82
+00:04:40,483 --> 00:04:43,482
+Jadi hanya true positive dan true negative saja.
+
+83
+00:04:47,482 --> 00:04:49,482
+Targetnya adalah mengukur seberapa baik
+
+84
+00:04:49,482 --> 00:04:52,482
+model dapat memprediksi kelas dari suatu instance.
+
+85
+00:04:52,482 --> 00:04:55,481
+jadi targetnya saya bisa nebak dengan tepat
+
+86
+00:04:55,481 --> 00:04:56,481
+udah itu aja
+
+87
+00:04:56,481 --> 00:04:59,481
+nah tapi masalahnya
+
+88
+00:04:59,481 --> 00:05:01,481
+kita lihat yang di bagian bawah
+
+89
+00:05:01,481 --> 00:05:02,481
+contoh use case nya
+
+90
+00:05:02,481 --> 00:05:05,480
+pada sistem deteksi spam email
+
+91
+00:05:05,480 --> 00:05:06,480
+itu gak bisa cuman sekedar
+
+92
+00:05:06,480 --> 00:05:08,480
+oke saya tepat
+
+93
+00:05:08,480 --> 00:05:11,480
+kenapa? karena spam dibilang spam
+
+94
+00:05:11,480 --> 00:05:13,480
+not spam dibilang not spam
+
+95
+00:05:13,480 --> 00:05:16,479
+itu agak rancu
+
+96
+00:05:16,479 --> 00:05:17,479
+kenapa? karena
+
+97
+00:05:17,479 --> 00:05:19,479
+yang not spam itu harusnya
+
+98
+00:05:19,479 --> 00:05:20,479
+jauh lebih banyak daripada
+
+99
+00:05:20,479 --> 00:05:22,479
+yang spam. Sehingga
+
+100
+00:05:22,479 --> 00:05:24,479
+itu bisa jadi salah.
+
+101
+00:05:25,479 --> 00:05:26,479
+Statementnya, jangan pakai akurasi
+
+102
+00:05:26,479 --> 00:05:28,478
+jika distribusi kelas tidak seimbang.
+
+103
+00:05:29,478 --> 00:05:31,478
+Bukan jangan dipakai,
+
+104
+00:05:31,478 --> 00:05:33,478
+boleh dipakai di state.
+
+105
+00:05:33,478 --> 00:05:34,478
+Tapi perlu diingat bahwa
+
+106
+00:05:34,478 --> 00:05:37,478
+nilai akurasi itu nggak sebagus itu
+
+107
+00:05:37,478 --> 00:05:39,477
+untuk mengukur distribusi kelas yang
+
+108
+00:05:39,477 --> 00:05:41,477
+tidak seimbang. Sehingga
+
+109
+00:05:41,477 --> 00:05:43,477
+tadi kita butuh yang dua lagi.
+
+110
+00:05:43,477 --> 00:05:44,477
+Recall dan presisi.
+
+111
+00:05:45,477 --> 00:05:47,477
+Karena akurasi tidak memperhitungkan
+
+112
+00:05:47,477 --> 00:05:49,476
+imbalance kelas. Dia hanya menghitung
+
+113
+00:05:49,476 --> 00:05:51,476
+iya dibilang iya, tidak dibilang tidak.
+
+114
+00:05:52,476 --> 00:05:53,476
+Hanya sebatas itu saja.
+
+115
+00:05:57,476 --> 00:06:01,475
+Tidak bisa memberikan gambaran akurat tentang model.
+
+116
+00:06:01,475 --> 00:06:03,475
+Kemudian kita mengukur presisi.
+
+117
+00:06:04,475 --> 00:06:05,475
+Mengukur presisi ini,
+
+118
+00:06:06,475 --> 00:06:07,475
+dia tadi seperti yang saya bilang,
+
+119
+00:06:07,475 --> 00:06:10,475
+dia hanya memperhitungkan nilai positifnya saja.
+
+120
+00:06:10,475 --> 00:06:12,474
+Yang ditebak positifnya saja.
+
+121
+00:06:13,474 --> 00:06:14,474
+Sorry, bukan yang ditebak positif.
+
+122
+00:06:15,474 --> 00:06:17,474
+Yang outputnya positif.
+
+123
+00:06:17,474 --> 00:06:18,474
+Aktualnya positif.
+
+124
+00:06:18,474 --> 00:06:20,474
+Dia hanya berdasarkan data ini saja.
+
+125
+00:06:20,474 --> 00:06:27,473
+Kalau akurasi dia menghitung data ini semua, kalau di presisi dia menghitung data ini saja, satu kolom ini saja.
+
+126
+00:06:28,473 --> 00:06:33,472
+Sehingga pembaginya adalah yang benar di antara yang betul-betul benar.
+
+127
+00:06:34,472 --> 00:06:36,472
+Jadi begitu cara menghitungnya di presisi.
+
+128
+00:06:37,472 --> 00:06:42,472
+Tembakan yang true positive, benar bilang benar, dibagi seluruh data yang benar.
+
+129
+00:06:44,471 --> 00:06:48,471
+Contoh use case bisa dipakai pada saat penipuan online.
+
+130
+00:06:48,471 --> 00:06:50,471
+contohnya, presisi dapat digunakan untuk mengukur
+
+131
+00:06:50,471 --> 00:06:52,471
+seberapa baik model, dapat memprediksi
+
+132
+00:06:52,471 --> 00:06:54,471
+transaksi yang sebenarnya penipuan
+
+133
+00:06:54,471 --> 00:06:56,470
+dengan benar. Jadi
+
+134
+00:06:56,470 --> 00:06:58,470
+sejujurnya
+
+135
+00:06:58,470 --> 00:07:00,470
+kita mengukur
+
+136
+00:07:00,470 --> 00:07:02,470
+akurasi presisi recall F1
+
+137
+00:07:02,470 --> 00:07:04,470
+diadu tabelnya.
+
+138
+00:07:04,470 --> 00:07:06,469
+nah, sebenarnya
+
+139
+00:07:06,469 --> 00:07:08,469
+yang kita cari itu
+
+140
+00:07:08,469 --> 00:07:10,469
+bukan hanya sebatas akurasi
+
+141
+00:07:10,469 --> 00:07:12,469
+paling tinggi, tapi balik lagi
+
+142
+00:07:12,469 --> 00:07:14,469
+waktu kita di pertemuan pertama
+
+143
+00:07:14,469 --> 00:07:15,469
+statementnya adalah
+
+144
+00:07:15,469 --> 00:07:20,468
+bisnis understanding kita apa, target kita mau apa.
+
+145
+00:07:20,468 --> 00:07:23,468
+Kalau kita targetnya mau ngukur spam email,
+
+146
+00:07:24,468 --> 00:07:26,468
+misalnya contoh, jangan pakai akurasi.
+
+147
+00:07:26,468 --> 00:07:30,467
+Kenapa? Karena kejadian spam email itu kecil sebetulnya,
+
+148
+00:07:30,467 --> 00:07:31,467
+tapi cukup mematikan.
+
+149
+00:07:32,467 --> 00:07:35,467
+Misal, atau misalnya credit card fraud.
+
+150
+00:07:37,467 --> 00:07:41,466
+Kejadiannya minim, tapi sekali kejadian parah.
+
+151
+00:07:41,466 --> 00:07:43,466
+Nah ini yang harus disesuaikan.
+
+152
+00:07:43,466 --> 00:07:45,466
+Sesuaikan, berarti kita gak bisa mengukur akurasi saja.
+
+153
+00:07:46,466 --> 00:07:49,466
+Yang kita fokuskan, kita akan mengukur misalnya presisi atau recall.
+
+154
+00:07:49,466 --> 00:07:50,465
+Salah satu dari itu.
+
+155
+00:07:51,465 --> 00:07:53,465
+Nah, jangan pakai presisi.
+
+156
+00:07:54,465 --> 00:07:55,465
+Ini dulu deh, prinsip.
+
+157
+00:07:55,465 --> 00:07:57,465
+Jangan sampai menghukum orang yang tidak bersalah.
+
+158
+00:08:05,464 --> 00:08:08,464
+Tidak apa-apa, beberapa fraud tidak berhasil terdeteksi.
+
+159
+00:08:08,464 --> 00:08:09,464
+Ini konsepnya kalau di prinsip.
+
+160
+00:08:10,464 --> 00:08:13,463
+Jangan sampai deteksi yang salah dulu.
+
+161
+00:08:13,463 --> 00:08:20,463
+Jangan pakai presisi jika tujuan dari model klasifikasi untuk memprediksi instance negatif dengan tepat.
+
+162
+00:08:21,463 --> 00:08:26,462
+Atau ingin sebanyak-banyaknya mendeteksi instance positif walaupun risiko tidak tepatnya sedikit.
+
+163
+00:08:28,462 --> 00:08:34,461
+Kemudian tidak menggunakan presisi sebagai metrik evaluasi tadi ya, untuk kasus-kasus tertentu seperti itu.
+
+164
+00:08:34,461 --> 00:08:37,461
+Karena presisi tidak memperhitungkan nilai false negatif.
+
+165
+00:08:37,461 --> 00:08:39,461
+nah, jadi dia
+
+166
+00:08:39,461 --> 00:08:41,461
+karena dia tidak mengukur false negative
+
+167
+00:08:41,461 --> 00:08:43,461
+aktualnya negatif, tapi ditebak
+
+168
+00:08:43,461 --> 00:08:45,460
+positif, nah ini jadi bermasalah
+
+169
+00:08:45,460 --> 00:08:47,460
+gitu ya, sehingga
+
+170
+00:08:47,460 --> 00:08:49,460
+untuk kasus dataset kalian yang
+
+171
+00:08:49,460 --> 00:08:51,460
+harusnya mengukur hal-hal seperti
+
+172
+00:08:51,460 --> 00:08:53,460
+ini, presisi itu bukan
+
+173
+00:08:53,460 --> 00:08:55,460
+metrik utama, gitu ya, bukan
+
+174
+00:08:55,460 --> 00:08:57,459
+metrik utama yang harus dibahas
+
+175
+00:08:57,459 --> 00:08:59,459
+oke, next ketiga recall
+
+176
+00:08:59,459 --> 00:09:01,459
+ya, kalau recall ini
+
+177
+00:09:01,459 --> 00:09:03,459
+TP / (TP + FN)
+
+178
+00:09:03,459 --> 00:09:05,459
+TP / (TP + FN), kesini dia
+
+179
+00:09:05,459 --> 00:09:07,458
+dia sama perhitungan
+
+180
+00:09:07,458 --> 00:09:20,457
+berapa yang benar-benar ditebak benar berdasarkan hasil prediksi yang positif.
+
+181
+00:09:24,457 --> 00:09:29,456
+Digunakan ketika kita ingin mengetahui seberapa baik model dapat mendeteksi instance positif.
+
+182
+00:09:30,456 --> 00:09:37,456
+Sistem deteksi kebocoran air, sensitivitas model dapat digunakan untuk mengukur seberapa baik model
+
+183
+00:09:37,456 --> 00:09:40,455
+dapat mendeteksi kebocoran air dengan tepat.
+
+184
+00:09:41,455 --> 00:09:43,455
+Konsepnya, fokusnya itu adalah
+
+185
+00:09:43,455 --> 00:09:45,455
+ambil sebanyak-banyaknya,
+
+186
+00:09:45,455 --> 00:09:46,455
+jangan sampai ada yang lolos.
+
+187
+00:09:46,455 --> 00:09:47,455
+Salah nggak apa-apa.
+
+188
+00:09:48,455 --> 00:09:50,455
+Kalau tadi, nggak boleh menghukum orang yang tidak salah.
+
+189
+00:09:51,454 --> 00:09:53,454
+Kalau sekarang, salah nggak apa-apa.
+
+190
+00:09:53,454 --> 00:09:57,454
+Daripada ketika salah tembak,
+
+191
+00:09:58,454 --> 00:09:59,454
+akibatnya fatal.
+
+192
+00:10:02,453 --> 00:10:05,453
+Kemudian, jangan pakai recall
+
+193
+00:10:05,453 --> 00:10:07,453
+kalau ternyata kita memprediksi
+
+194
+00:10:07,453 --> 00:10:09,453
+positif dengan tepat. Targetnya
+
+195
+00:10:09,453 --> 00:10:11,453
+adalah memprediksi, mengukur hasil
+
+196
+00:10:11,453 --> 00:10:12,453
+prediksi positif dengan tepat.
+
+197
+00:10:13,452 --> 00:10:15,452
+Jadi kelihatan ya
+
+198
+00:10:15,452 --> 00:10:16,452
+sebenarnya ketika kita mau
+
+199
+00:10:16,452 --> 00:10:19,452
+let's say tadi di presisi
+
+200
+00:10:19,452 --> 00:10:21,452
+kita membahasnya spam. Kalau spam
+
+201
+00:10:21,452 --> 00:10:23,452
+tiba-tiba masuk ke email kita yang
+
+202
+00:10:23,452 --> 00:10:25,451
+not spam, kayaknya
+
+203
+00:10:25,451 --> 00:10:26,451
+masih gak apa-apa kan?
+
+204
+00:10:27,451 --> 00:10:29,451
+Jadi yaudah, ternyata
+
+205
+00:10:29,451 --> 00:10:31,451
+ketika kita menerima spam, kita tinggal report
+
+206
+00:10:31,451 --> 00:10:32,451
+bahwa oh ini tuh spam.
+
+207
+00:10:32,451 --> 00:10:34,451
+Gak bisa dipakai. Ini tuh
+
+208
+00:10:34,451 --> 00:10:37,450
+spam. Nah, tapi
+
+209
+00:10:37,450 --> 00:10:39,450
+ketika kita membahasnya recall, kartu kredit
+
+210
+00:10:39,450 --> 00:10:41,450
+tadi, kartu kreditnya
+
+211
+00:10:41,450 --> 00:10:43,450
+jangan sampai ini
+
+212
+00:10:43,450 --> 00:10:45,450
+fraud. Kalau fraud, duit orang
+
+213
+00:10:45,450 --> 00:10:47,449
+hilang. Sehingga
+
+214
+00:10:47,449 --> 00:10:48,449
+ya pastikan,
+
+215
+00:10:49,449 --> 00:10:50,449
+yang penting di-block dulu aja.
+
+216
+00:10:51,449 --> 00:10:52,449
+Saya pernah kejadian itu. Mau
+
+217
+00:10:52,449 --> 00:10:55,449
+bayar paper 6 juta apa ya, pakai
+
+218
+00:10:55,449 --> 00:10:56,449
+kartu kredit, di-block.
+
+219
+00:10:56,449 --> 00:10:58,448
+Di-reject. Kenapa?
+
+220
+00:10:58,448 --> 00:11:00,448
+Ternyata dia default denied.
+
+221
+00:11:01,448 --> 00:11:02,448
+Nah, dia memprediksi bahwa
+
+222
+00:11:02,448 --> 00:11:05,448
+transaksi dari IT yang saya gunakan
+
+223
+00:11:05,448 --> 00:11:07,448
+saat ini, itu transaksi
+
+224
+00:11:07,448 --> 00:11:09,447
+fraud nih, area-areanya spam nih
+
+225
+00:11:09,447 --> 00:11:10,447
+gitu ya
+
+226
+00:11:10,447 --> 00:11:14,447
+transaksinya
+
+227
+00:11:14,447 --> 00:11:15,447
+fraud nih, gitu ya
+
+228
+00:11:15,447 --> 00:11:19,446
+sehingga by default di reject dulu
+
+229
+00:11:19,446 --> 00:11:21,446
+gitu ya, nah daripada
+
+230
+00:11:21,446 --> 00:11:23,446
+ternyata itu bener-bener kejadian
+
+231
+00:11:23,446 --> 00:11:25,446
+bocor
+
+232
+00:11:25,446 --> 00:11:27,446
+yang tanggung jawab siapa? bank tanggung jawab
+
+233
+00:11:27,446 --> 00:11:29,446
+nasabahnya dirugikan, repot
+
+234
+00:11:29,446 --> 00:11:30,445
+nah gitu ya
+
+235
+00:11:30,445 --> 00:11:33,445
+jadi, udah saya mau pakai
+
+236
+00:11:33,445 --> 00:11:34,445
+recall aja untuk mengukur itu
+
+237
+00:11:34,445 --> 00:11:37,445
+Oke, yang keempat
+
+238
+00:11:37,445 --> 00:11:42,444
+Oke, ini kombinasinya tadi ya
+
+239
+00:11:42,444 --> 00:11:45,444
+Kombinasi tadi yang recall dan precision
+
+240
+00:11:45,444 --> 00:11:47,444
+Karena sebenarnya kalau dilihat-lihat
+
+241
+00:11:47,444 --> 00:11:49,444
+Dia agak bertolak belakang
+
+242
+00:11:49,444 --> 00:11:51,444
+Agak bertolak belakang
+
+243
+00:11:51,444 --> 00:11:53,443
+Recall dan precision sering dihitung bersamaan
+
+244
+00:11:53,443 --> 00:11:55,443
+Untuk menggambarkan performance model
+
+245
+00:11:55,443 --> 00:11:57,443
+Kombinasi yang mungkin untuk keduanya
+
+246
+00:11:57,443 --> 00:11:59,443
+Low recall, low precision
+
+247
+00:11:59,443 --> 00:12:01,443
+High recall, low precision
+
+248
+00:12:01,443 --> 00:12:02,443
+Low recall, high precision
+
+249
+00:12:02,443 --> 00:12:03,442
+High recall, high precision
+
+250
+00:12:03,442 --> 00:12:04,442
+Kita lihat
+
+251
+00:12:04,442 --> 00:12:07,442
+Low recall, low precision
+
+252
+00:12:07,442 --> 00:12:10,442
+Artinya apa? Modelnya gak berjalan dengan baik
+
+253
+00:12:10,442 --> 00:12:15,441
+Baik false negative atau false positive itu besar nilainya
+
+254
+00:12:15,441 --> 00:12:16,441
+Sehingga true-nya kecil
+
+255
+00:12:16,441 --> 00:12:24,441
+Sehingga model yang kita kembangkan ketika kita ketemu recallnya rendah, precisionnya rendah
+
+256
+00:12:24,441 --> 00:12:26,440
+Sebenarnya jujurnya jelek
+
+257
+00:12:26,440 --> 00:12:30,440
+Nah, kemudian high recall, low precision
+
+258
+00:12:30,440 --> 00:12:33,440
+Sebagian besar data positif dapat dikenali dengan baik
+
+259
+00:12:33,440 --> 00:12:35,440
+FN-nya rendah terlihat
+
+260
+00:12:35,440 --> 00:12:38,439
+Tetapi banyak data negatif dikenali sebagai
+
+261
+00:12:38,439 --> 00:12:39,439
+false positive
+
+262
+00:12:39,439 --> 00:12:43,439
+Jadi ranahnya akan seperti ini
+
+263
+00:12:43,439 --> 00:12:45,439
+Kemudian yang ketiganya
+
+264
+00:12:45,439 --> 00:12:48,438
+Itu adalah low recall, high precision
+
+265
+00:12:48,438 --> 00:12:52,438
+Banyak data teridentifikasi negatif
+
+266
+00:12:52,438 --> 00:12:53,438
+False negative-nya besar
+
+267
+00:12:53,438 --> 00:12:56,438
+Bagian besar data teridentifikasi positif
+
+268
+00:12:56,438 --> 00:12:57,438
+Memang benar positif
+
+269
+00:12:57,438 --> 00:12:59,437
+Yang terakhir
+
+270
+00:12:59,437 --> 00:13:01,437
+High precision, high recall
+
+271
+00:13:01,437 --> 00:13:03,437
+Ini target kita sebetulnya
+
+272
+00:13:03,437 --> 00:13:08,437
+saya beberapa kali punya pengalaman mengukur
+
+273
+00:13:08,437 --> 00:13:12,436
+hasil recall dan presisi itu sama
+
+274
+00:13:12,436 --> 00:13:15,436
+hasil presisi dan recall itu sama
+
+275
+00:13:15,436 --> 00:13:18,436
+ya sebetulnya 11-12
+
+276
+00:13:18,436 --> 00:13:21,435
+ketika hasil data tebak-tebakannya itu pas
+
+277
+00:13:21,435 --> 00:13:26,435
+ya mau dijungkir balikin juga akan mendapatkan presisi dan recall yang sama
+
+278
+00:13:26,435 --> 00:13:28,435
+kalau udah begitu yaudah mau gimana
+
+279
+00:13:28,435 --> 00:13:29,435
+sudah di tweak
+
+280
+00:13:29,435 --> 00:13:33,434
+paling kita men-tweaknya pakai yang makro
+
+281
+00:13:33,434 --> 00:13:35,434
+weighted, paling diarahinnya ke sana
+
+282
+00:13:35,434 --> 00:13:36,434
+kalau dari sisi coding-an
+
+283
+00:13:36,434 --> 00:13:40,434
+oke, metrik yang keempat
+
+284
+00:13:40,434 --> 00:13:42,433
+F1 score, tadi di state
+
+285
+00:13:42,433 --> 00:13:44,433
+sebetulnya dia itu rata-rata
+
+286
+00:13:44,433 --> 00:13:45,433
+tapi bukan rata-rata
+
+287
+00:13:45,433 --> 00:13:48,433
+aritmetik, jadi ada dua, ada aritmetik
+
+288
+00:13:48,433 --> 00:13:49,433
+ada
+
+289
+00:13:49,433 --> 00:13:52,433
+satunya nih, harmonik
+
+290
+00:13:52,433 --> 00:13:53,432
+gitu ya
+
+291
+00:13:53,432 --> 00:13:55,432
+kalau aritmetik
+
+292
+00:13:55,432 --> 00:13:57,432
+A tambah B bagi dua, selesai
+
+293
+00:13:57,432 --> 00:13:59,432
+tapi kalau harmonik
+
+294
+00:13:59,432 --> 00:14:01,432
+harmonik caranya begini
+
+295
+00:14:01,432 --> 00:14:07,431
+Dari A dikali B ditambah A dibagi A tambah B dikali 2.
+
+296
+00:14:08,431 --> 00:14:11,431
+Ini akan dapat ini namanya harmonic mean namanya.
+
+297
+00:14:13,431 --> 00:14:18,430
+Berguna jika ingin mendapatkan performa seimbang antara presisi dan recall.
+
+298
+00:14:18,430 --> 00:14:26,429
+Jadi untuk menentukan yang mana yang antara presisi dan recall maka saya tengahnya tahu di titik berapa.
+
+299
+00:14:26,429 --> 00:14:30,429
+jadi sebetulnya yang paling oke itu
+
+300
+00:14:30,429 --> 00:14:32,429
+kita mengukurnya di F1 score
+
+301
+00:14:32,429 --> 00:14:33,429
+sebetulnya
+
+302
+00:14:33,429 --> 00:14:35,429
+tapi untuk mendapatkan F1-Score
+
+303
+00:14:35,429 --> 00:14:38,428
+kita bisa mendapatkan dulu recall dan precisionnya
+
+304
+00:14:38,428 --> 00:14:41,428
+pada sistem deteksi plagiarisme
+
+305
+00:14:41,428 --> 00:14:43,428
+F1 score dapat digunakan
+
+306
+00:14:43,428 --> 00:14:44,428
+untuk mengukur seberapa baik model
+
+307
+00:14:44,428 --> 00:14:47,428
+dapat memprediksi dokumen yang sebenarnya plagiat
+
+308
+00:14:47,428 --> 00:14:48,427
+dengan tepat
+
+309
+00:14:48,427 --> 00:14:52,427
+serta seberapa baik model yang dapat mendeteksi dokumen plagiat yang ada
+
+310
+00:14:52,427 --> 00:14:53,427
+nah
+
+311
+00:14:53,427 --> 00:14:56,427
+ini ilustrasinya Harmonic Mean
+
+312
+00:14:56,427 --> 00:15:00,426
+Kalau arithmetic mean, X tambah Y bagi 2
+
+313
+00:15:00,426 --> 00:15:01,426
+Tadi ya, di tengah
+
+314
+00:15:01,426 --> 00:15:03,426
+Persis di tengah, X sama Y bagi 2
+
+315
+00:15:03,426 --> 00:15:05,426
+Nah, kalau di harmonic mean
+
+316
+00:15:05,426 --> 00:15:07,426
+Ternyata dia semacam
+
+317
+00:15:07,426 --> 00:15:09,426
+Memberikan keseimbangan antara
+
+318
+00:15:09,426 --> 00:15:11,425
+Oh, precision sama recall
+
+319
+00:15:11,425 --> 00:15:12,425
+Gimana komposisinya
+
+320
+00:15:12,425 --> 00:15:14,425
+Oh, recallnya lebih besar daripada precision
+
+321
+00:15:14,425 --> 00:15:17,425
+Kalau secara average, kita lihat
+
+322
+00:15:17,425 --> 00:15:19,425
+Yang di bawah nih ya
+
+323
+00:15:19,425 --> 00:15:21,424
+Precision
+
+324
+00:15:21,424 --> 00:15:23,424
+Sehat yang atas dulu deh, precision 1
+
+325
+00:15:23,424 --> 00:15:25,424
+Recallnya 0, averagenya 0,5
+
+326
+00:15:25,424 --> 00:15:26,424
+(1 + 0) / 2
+
+327
+00:15:26,424 --> 00:15:27,424
+0,5
+
+328
+00:15:27,424 --> 00:15:29,424
+Harmonik minnya 0
+
+329
+00:15:29,424 --> 00:15:30,404
+Kenapa?
+
+330
+00:15:30,424 --> 00:15:31,424
+Yang diatas dikali
+
+331
+00:15:31,424 --> 00:15:33,423
+Jadi 1 dikali 0
+
+332
+00:15:33,423 --> 00:15:34,423
+0
+
+333
+00:15:34,423 --> 00:15:35,423
+0 dibagi berapapun 0
+
+334
+00:15:35,423 --> 00:15:37,423
+Tapi kalau kita lihat yang di bawah
+
+335
+00:15:37,423 --> 00:15:39,423
+Precisionnya 0,2
+
+336
+00:15:39,423 --> 00:15:41,423
+Recallnya 0,8
+
+337
+00:15:41,423 --> 00:15:42,423
+Secara aritmetiknya
+
+338
+00:15:42,423 --> 00:15:44,422
+Memang dia di 0,5
+
+339
+00:15:44,422 --> 00:15:46,422
+Tapi secara harmonic mean-nya
+
+340
+00:15:46,422 --> 00:15:47,422
+dia nggak di 0,5 (melainkan 0,32).
+
+341
+00:15:47,422 --> 00:15:49,422
+dia tidak di 0,5, melainkan tertarik ke nilai yang lebih kecil (harmonic mean).
+
+342
+00:15:52,422 --> 00:15:53,422
+Oke
+
+343
+00:15:53,422 --> 00:15:55,421
+Lihat lagi nih
+
+344
+00:15:55,421 --> 00:15:59,421
+Arithmetic Mean
+
+345
+00:15:59,421 --> 00:16:00,421
+Yang sebelah kiri
+
+346
+00:16:00,421 --> 00:16:02,421
+Ini ada
+
+347
+00:16:02,421 --> 00:16:03,421
+Beli 3 topi
+
+348
+00:16:03,421 --> 00:16:06,420
+Harganya 10, 17, sama 12
+
+349
+00:16:06,420 --> 00:16:08,420
+Rata-rata harga topi adalah
+
+350
+00:16:08,420 --> 00:16:11,420
+10 + 17
+
+351
+00:16:11,420 --> 00:16:12,420
+Tambah 12
+
+352
+00:16:12,420 --> 00:16:13,420
+39 dibagi 3
+
+353
+00:16:13,420 --> 00:16:15,420
+13 satunya
+
+354
+00:16:15,420 --> 00:16:16,419
+Rata-ratanya 13
+
+355
+00:16:16,419 --> 00:16:20,419
+Kemudian kalau beli 5 topi
+
+356
+00:16:20,419 --> 00:16:23,419
+Harganya 8, 18, sama 16
+
+357
+00:16:23,419 --> 00:16:25,419
+Ditambahin jadi
+
+358
+00:16:25,419 --> 00:16:26,419
+42 ujungnya
+
+359
+00:16:26,419 --> 00:16:27,418
+3
+
+360
+00:16:27,418 --> 00:16:30,418
+3 berapa itu
+
+361
+00:16:30,418 --> 00:16:37,418
+kok saya ngeblank
+
+362
+00:16:37,418 --> 00:16:38,417
+nah
+
+363
+00:16:38,417 --> 00:16:41,417
+26 26 tambah 16
+
+364
+00:16:41,417 --> 00:16:43,417
+42
+
+365
+00:16:43,417 --> 00:16:44,417
+42 bagi 3
+
+366
+00:16:44,417 --> 00:16:47,417
+42 bagi 3 = 14 (karena 7 × 2 = 14 kan).
+
+367
+00:16:47,417 --> 00:16:49,416
+dapet itu rata-rata
+
+368
+00:16:49,416 --> 00:16:50,416
+aritmetiknya
+
+369
+00:16:50,416 --> 00:16:53,416
+tapi ketika kita tambahnya harmonic mean
+
+370
+00:16:53,416 --> 00:16:54,416
+gak seperti itu
+
+371
+00:16:54,416 --> 00:16:57,416
+jadi harmonic mean-nya nanti dia akan cenderung
+
+372
+00:16:57,416 --> 00:16:58,416
+kita akan
+
+373
+00:16:58,416 --> 00:17:00,415
+kita banyak belinya ada di
+
+374
+00:17:00,415 --> 00:17:02,415
+yang 10 nih
+
+375
+00:17:02,415 --> 00:17:04,415
+yang 10 kan banyak kan kan
+
+376
+00:17:04,415 --> 00:17:05,415
+sehingga yang 17 nya 1
+
+377
+00:17:05,415 --> 00:17:07,415
+yang 12 nya 1, 10 nya banyak
+
+378
+00:17:07,415 --> 00:17:10,415
+sehingga dia akan mengarahkan rata-ratanya
+
+379
+00:17:10,415 --> 00:17:12,414
+itu sebenarnya akan ngumpul di harga 10
+
+380
+00:17:12,414 --> 00:17:15,414
+ya itu yang terlihat di 11,80.
+
+381
+00:17:15,414 --> 00:17:16,414
+dia akan ngumpul
+
+382
+00:17:16,414 --> 00:17:17,414
+di bagian sisi yang
+
+383
+00:17:17,414 --> 00:17:19,414
+populasi paling banyak
+
+384
+00:17:19,414 --> 00:17:22,413
+oke, kita lihat lagi
+
+385
+00:17:22,413 --> 00:17:23,413
+nah
+
+386
+00:17:23,413 --> 00:17:27,413
+ini, saya introduksi dulu
+
+387
+00:17:27,413 --> 00:17:29,413
+ternyata yang kita tahu selama ini
+
+388
+00:17:29,413 --> 00:17:30,413
+itu hanya F1 score
+
+389
+00:17:30,413 --> 00:17:32,413
+F1
+
+390
+00:17:32,413 --> 00:17:34,412
+Artinya apa? Seimbang
+
+391
+00:17:34,412 --> 00:17:37,412
+Antara recall dan presisi
+
+392
+00:17:37,412 --> 00:17:38,412
+Itu sama
+
+393
+00:17:38,412 --> 00:17:41,412
+Nah ternyata ada yang namanya
+
+394
+00:17:41,412 --> 00:17:42,412
+F0,5
+
+395
+00:17:42,412 --> 00:17:44,411
+F1 dan F2
+
+396
+00:17:44,411 --> 00:17:46,411
+F0,5
+
+397
+00:17:46,411 --> 00:17:48,411
+F1 dan F2
+
+398
+00:17:48,411 --> 00:17:50,411
+Ternyata F itu
+
+399
+00:17:50,411 --> 00:17:52,411
+Digunakan untuk melihat bahwa
+
+400
+00:17:52,411 --> 00:17:54,411
+Kita tuh sebenarnya mau
+
+401
+00:17:54,411 --> 00:17:56,410
+Condong mengukur yang mana sih
+
+402
+00:17:56,410 --> 00:17:58,410
+Let's say misal
+
+403
+00:17:58,410 --> 00:18:00,410
+Saya mau
+
+404
+00:18:00,410 --> 00:18:02,410
+mengukur cenderungnya ke presisi.
+
+405
+00:18:03,410 --> 00:18:04,410
+Saya mau lebih penting
+
+406
+00:18:04,410 --> 00:18:06,409
+presisi daripada recall, maka
+
+407
+00:18:06,409 --> 00:18:08,409
+saya akan mengukur F-nya 0,5
+
+408
+00:18:08,409 --> 00:18:09,409
+bukan 1.
+
+409
+00:18:11,409 --> 00:18:12,409
+Tapi kalau misalnya saya
+
+410
+00:18:12,409 --> 00:18:14,409
+mau mengukur recall-nya lebih penting,
+
+411
+00:18:14,409 --> 00:18:16,409
+maka saya akan geser ke F2.
+
+412
+00:18:17,408 --> 00:18:18,408
+Akan diarahkan seperti itu.
+
+413
+00:18:19,408 --> 00:18:20,388
+Gitu ya.
+
+414
+00:18:20,408 --> 00:18:22,408
+Oke, contoh. Jika ingin
+
+415
+00:18:22,408 --> 00:18:24,408
+mendeteksi transaksi fraud, metrik apa
+
+416
+00:18:24,408 --> 00:18:26,408
+yang lebih optimal? F1 score
+
+417
+00:18:26,408 --> 00:18:27,408
+optimal? Optimal.
+
+418
+00:18:28,407 --> 00:18:30,407
+Tapi akan lebih optimal lagi
+
+419
+00:18:30,407 --> 00:18:37,407
+kalau ternyata kita tadi ya recall itu cenderung tangkap dulu urusan itu salah belakangan.
+
+420
+00:18:37,407 --> 00:18:39,406
+Tapi kalau presisi jangan sampai ada yang salah.
+
+421
+00:18:40,406 --> 00:18:45,406
+Karena kita cenderungnya mau mengukur di transaksi fraud itu,
+
+422
+00:18:45,406 --> 00:18:48,406
+cenderungnya mau mengukur jangan sampai terjadi yang salah,
+
+423
+00:18:49,406 --> 00:18:51,405
+salah tebak gak apa-apa, tapi jangan sampai merugikan orang.
+
+424
+00:18:52,405 --> 00:18:56,405
+Maka akan diarahkan ke recall.
+
+425
+00:18:56,405 --> 00:19:00,405
+Sehingga yang kita ukur adalah F2 skornya.
+
+426
+00:19:00,405 --> 00:19:04,404
+Bahkan seingat saya sih ada yang F10 lebih gede lagi gitu ya.
+
+427
+00:19:05,404 --> 00:19:09,404
+Artinya apa? Kita memberikan bobot ke recall itu lebih besar daripada ke precision.
+
+428
+00:19:11,404 --> 00:19:12,403
+Nah, tahu dari mana ini semua?
+
+429
+00:19:13,403 --> 00:19:14,403
+Tahu dari business understanding.
+
+430
+00:19:15,403 --> 00:19:17,403
+Kita understandingnya pakai klasifikasi, Pak.
+
+431
+00:19:17,403 --> 00:19:18,403
+Target kami pakai klasifikasi.
+
+432
+00:19:19,403 --> 00:19:20,403
+Oke, klasifikasi.
+
+433
+00:19:20,403 --> 00:19:24,402
+Lalu dari klasifikasi, mau diapain?
+
+434
+00:19:26,402 --> 00:19:30,402
+Oh, dari klasifikasi ternyata kita cenderung akan mengukur precision.
+
+435
+00:19:30,402 --> 00:19:33,402
+maka mungkin hitung F1,
+
+436
+00:19:33,402 --> 00:19:35,401
+tapi lebih baik lagi akan mengukur
+
+437
+00:19:35,401 --> 00:19:36,401
+F0,5
+
+438
+00:19:36,401 --> 00:19:40,401
+coba dilakukan nanti seperti itu
+
+439
+00:19:40,401 --> 00:19:42,401
+apa beda FN skornya
+
+440
+00:19:42,401 --> 00:19:45,400
+F1, F05, F2, dan FN
+
+441
+00:19:45,400 --> 00:19:47,400
+variasi metrik berbasis harmonic mean
+
+442
+00:19:47,400 --> 00:19:49,400
+menyimbangkan presisi dan recall
+
+443
+00:19:49,400 --> 00:19:52,400
+dan evaluasi model klasifikasi
+
+444
+00:19:52,400 --> 00:19:53,400
+perbedaan utama
+
+445
+00:19:53,400 --> 00:19:55,400
+terletak pada bobot yang diberikan
+
+446
+00:19:55,400 --> 00:19:56,399
+ini betanya ini
+
+447
+00:19:56,399 --> 00:19:58,399
+ditaruh di betanya
+
+448
+00:19:58,399 --> 00:20:07,398
+Jadi rumusnya by default tadi recall kali precision dibagi sama recall plus precision.
+
+449
+00:20:09,398 --> 00:20:11,398
+Dikali dua tadi ya.
+
+450
+00:20:11,398 --> 00:20:17,398
+Nah kalau untuk di FN, bentuknya FN score, ini harus penyesuaian.
+
+451
+00:20:17,398 --> 00:20:18,397
+Masukin unsur beta.
+
+452
+00:20:19,397 --> 00:20:24,397
+Ketika mau mengukur F1, betanya itu sebenarnya 1.
+
+453
+00:20:24,397 --> 00:20:25,397
+Makanya jadi dua nilainya.
+
+454
+00:20:27,397 --> 00:20:28,397
+Satu kali presisi.
+
+455
+00:20:28,397 --> 00:20:32,396
+kemudian untuk ngukur 0,5
+
+456
+00:20:32,396 --> 00:20:33,396
+yang betanya 0,5
+
+457
+00:20:33,396 --> 00:20:36,396
+lebih memberikan bobot presisi
+
+458
+00:20:36,396 --> 00:20:37,396
+dibandingkan recall
+
+459
+00:20:37,396 --> 00:20:41,395
+cocok digunakan
+
+460
+00:20:41,395 --> 00:20:43,395
+dimana kesalahan positif palsu
+
+461
+00:20:43,395 --> 00:20:45,395
+lebih kritis daripada kesalahan negatif palsu
+
+462
+00:20:45,395 --> 00:20:46,395
+deteksi spam
+
+463
+00:20:46,395 --> 00:20:47,395
+gunakanlah 0,5
+
+464
+00:20:47,395 --> 00:20:50,395
+tapi deteksi fraud, deteksi serangan
+
+465
+00:20:50,395 --> 00:20:52,394
+kasih dia recall
+
+466
+00:20:52,394 --> 00:20:54,394
+recall-nya lebih berat
+
+467
+00:20:54,394 --> 00:20:57,394
+kasih bobotnya
+
+468
+00:20:57,394 --> 00:20:59,394
+recall daripada presisi
+
+469
+00:20:59,394 --> 00:21:03,393
+Sehingga nanti yang lebih mempengaruhi itu adalah recallnya
+
+470
+00:21:03,393 --> 00:21:06,393
+Sehingga nilainya ini akan berbeda ketiganya
+
+471
+00:21:06,393 --> 00:21:10,393
+Nah tentunya setelah ini digunakan
+
+472
+00:21:10,393 --> 00:21:15,392
+Oh Pak ternyata kasus saya itu deteksi sesuatu yang penting recallnya Pak
+
+473
+00:21:15,392 --> 00:21:18,392
+Maka yang diarahkan itu adalah ke arah sini
+
+474
+00:21:18,392 --> 00:21:20,392
+Sebenarnya arahnya akan ke situ
+
+475
+00:21:20,392 --> 00:21:22,392
+Oke
+
+476
+00:21:22,392 --> 00:21:25,391
+Nah ini nih
+
+477
+00:21:25,391 --> 00:21:31,391
+Jadi by default secara kalau data set kita itu bentuknya tabular
+
+478
+00:21:31,391 --> 00:21:34,391
+By default yang diukur itu 4 tadi
+
+479
+00:21:34,391 --> 00:21:36,390
+Tapi sejujurnya
+
+480
+00:21:36,390 --> 00:21:38,390
+Gak terbatas di 4 tadi
+
+481
+00:21:38,390 --> 00:21:39,390
+Gitu ya
+
+482
+00:21:39,390 --> 00:21:41,390
+Ada waktu itu saya pakai
+
+483
+00:21:41,390 --> 00:21:43,390
+Matrix
+
+484
+00:21:43,390 --> 00:21:47,389
+Matthews Correlation Coefficient (MCC)
+
+485
+00:21:47,389 --> 00:21:48,389
+Kemarin banget gitu ya
+
+486
+00:21:48,389 --> 00:21:49,389
+Baru saya
+
+487
+00:21:49,389 --> 00:21:52,389
+Membaca papernya
+
+488
+00:21:52,389 --> 00:21:53,389
+Bang Cheta gitu ya,
+
+489
+00:21:53,389 --> 00:21:55,389
+Baru submit kemarin nih
+
+490
+00:21:55,389 --> 00:21:57,388
+Dia membahasnya pakai
+
+491
+00:21:57,388 --> 00:21:59,388
+Bentar saya buka
+
+492
+00:21:59,388 --> 00:22:00,388
+Ini
+
+493
+00:22:00,388 --> 00:22:05,388
+[Membuka paper di laptop] Ini bukan...
+
+494
+00:22:05,388 --> 00:22:13,387
+Oke, di 'apa-man' ya... [mencari file PDF paper]
+
+495
+00:22:13,387 --> 00:22:25,386
+Wah kemarin aneh pokoknya namanya ada
+
+496
+00:22:25,386 --> 00:22:37,385
+Kok hilang kayak ininya
+
+497
+00:22:37,385 --> 00:22:56,383
+Apa ya kemarin ya, saya baca
+
+498
+00:22:56,383 --> 00:22:58,383
+Wah baru tau juga sih setelah
+
+499
+00:22:58,383 --> 00:22:59,383
+Setelah baca paper ternyata
+
+500
+00:22:59,383 --> 00:23:01,383
+Ada nih, metode ini gitu ya
+
+501
+00:23:01,383 --> 00:23:09,382
+Aneh aja kemarin tuh...
+
+502
+00:23:09,382 --> 00:23:14,381
+Saya baca ininya aja deh —
+
+503
+00:23:14,381 --> 00:23:24,381
+Letter-nya — ah letter-nya juga nyari
+
+504
+00:23:24,381 --> 00:23:37,379
+Diebold-Mariano
+
+505
+00:23:37,379 --> 00:23:39,379
+Itu baru liat juga
+
+506
+00:23:39,379 --> 00:23:41,379
+Jadi sebenernya kalau kita judulnya
+
+507
+00:23:41,379 --> 00:23:43,379
+mau mengukur, banyak
+
+508
+00:23:43,379 --> 00:23:45,379
+sebenarnya, ini bisa kita cari nanti
+
+509
+00:23:45,379 --> 00:23:47,378
+gitu ya, nah cuman
+
+510
+00:23:47,378 --> 00:23:49,378
+biasanya nih setelah muncul
+
+511
+00:23:49,378 --> 00:23:51,378
+masanya object detection
+
+512
+00:23:51,378 --> 00:23:53,378
+ini muncul nih, AUC, ROC
+
+513
+00:23:53,378 --> 00:23:55,378
+area under receiver
+
+514
+00:23:55,378 --> 00:23:57,378
+operating characteristic
+
+515
+00:23:57,378 --> 00:23:59,377
+curve, by default sebenarnya
+
+516
+00:23:59,377 --> 00:24:01,377
+dia mengukur akurasi juga
+
+517
+00:24:01,377 --> 00:24:03,377
+sebenarnya ya, jadi dia mengukur
+
+518
+00:24:03,377 --> 00:24:04,377
+TPR sama FPR
+
+519
+00:24:04,377 --> 00:24:09,376
+true positive rate sama false positive rate
+
+520
+00:24:09,376 --> 00:24:12,376
+By default ini tuh sebenarnya gak jauh-jauh dari
+
+521
+00:24:12,376 --> 00:24:14,376
+Persamaan yang di atas tadi sih
+
+522
+00:24:14,376 --> 00:24:16,376
+Cuman puter-puter aja nih
+
+523
+00:24:16,376 --> 00:24:18,376
+Ini kira-kira sama dengan recall sih
+
+524
+00:24:18,376 --> 00:24:20,375
+Coba kita
+
+525
+00:24:20,375 --> 00:24:23,375
+Kita intip sedikit sama gak dengan recall
+
+526
+00:24:23,375 --> 00:24:24,375
+TP / (TP + FN)
+
+527
+00:24:24,375 --> 00:24:25,375
+Tuh sama
+
+528
+00:24:25,375 --> 00:24:28,375
+Jadi TPR itu sebenarnya sama dengan recall
+
+529
+00:24:28,375 --> 00:24:30,375
+Cuman trennya kepake
+
+530
+00:24:30,375 --> 00:24:32,374
+Pada saat sudah ada ini
+
+531
+00:24:32,374 --> 00:24:34,374
+Bisa bikin grafik begini
+
+532
+00:24:34,374 --> 00:24:35,374
+Ada FPR
+
+533
+00:24:35,374 --> 00:24:36,374
+Ada TPR
+
+534
+00:24:36,374 --> 00:24:37,374
+ada FPR
+
+535
+00:24:37,374 --> 00:24:40,374
+kalau TPR itu yang di dalam
+
+536
+00:24:40,374 --> 00:24:41,374
+rata-rata visit
+
+537
+00:24:41,374 --> 00:24:45,373
+nah targetnya itu adalah
+
+538
+00:24:45,373 --> 00:24:47,373
+AUC, area under curve
+
+539
+00:24:47,373 --> 00:24:49,373
+berarti yang kotak biru ini
+
+540
+00:24:49,373 --> 00:24:51,373
+itu sempurna, targetnya begini
+
+541
+00:24:51,373 --> 00:24:52,373
+tapi gak mungkin
+
+542
+00:24:52,373 --> 00:24:54,372
+jadi gak mungkin
+
+543
+00:24:54,372 --> 00:24:57,372
+sesempurna itu, kalau sesempurna itu
+
+544
+00:24:57,372 --> 00:24:58,372
+berarti overfitting dia udah jelas
+
+545
+00:24:58,372 --> 00:25:00,372
+targetnya
+
+546
+00:25:00,372 --> 00:25:02,372
+ya gak satu juga
+
+547
+00:25:02,372 --> 00:25:04,371
+0,sekian juga it's okay
+
+548
+00:25:04,371 --> 00:25:08,371
+jadi dia bisa memisahkan model
+
+549
+00:25:08,371 --> 00:25:10,371
+positif sama negatif secara sempurna
+
+550
+00:25:10,371 --> 00:25:11,371
+nah
+
+551
+00:25:11,371 --> 00:25:14,371
+kalau 0,5 model tidak lebih baik
+
+552
+00:25:14,371 --> 00:25:15,370
+dari tebak-tebakan acak
+
+553
+00:25:15,370 --> 00:25:17,370
+jadi kalau 0,5 berarti dia garis tengah
+
+554
+00:25:17,370 --> 00:25:19,370
+melintang
+
+555
+00:25:19,370 --> 00:25:23,370
+kalau di bawah 0,5 berarti jelek
+
+556
+00:25:23,370 --> 00:25:26,369
+berarti dia jelek
+
+557
+00:25:26,369 --> 00:25:31,369
+jadi yang diukur itu adalah
+
+558
+00:25:31,369 --> 00:25:32,369
+luas bidang yang di bawah curve
+
+559
+00:25:32,369 --> 00:25:34,369
+yang di kotak ini
+
+560
+00:25:34,369 --> 00:25:36,369
+bedanya apa
+
+561
+00:25:36,369 --> 00:25:37,368
+dua ini
+
+562
+00:25:37,368 --> 00:25:41,368
+mengapa perlu ROC-AUC tidak cukup
+
+563
+00:25:41,368 --> 00:25:42,368
+menggunakan akurasi
+
+564
+00:25:42,368 --> 00:25:44,368
+ROC-AUC menggambarkan secara
+
+565
+00:25:44,368 --> 00:25:47,368
+lengkap visualisasinya
+
+566
+00:25:47,368 --> 00:25:48,367
+untuk semua threshold
+
+567
+00:25:48,367 --> 00:25:50,367
+akurasi hanya
+
+568
+00:25:50,367 --> 00:25:53,367
+merepresentasikan
+
+569
+00:25:53,367 --> 00:25:54,367
+performance-nya aja pada satu
+
+570
+00:25:54,367 --> 00:25:56,367
+threshold tertentu
+
+571
+00:25:56,367 --> 00:25:58,367
+tapi ketika kita pakai ROC
+
+572
+00:25:58,367 --> 00:26:01,366
+lebih memperlihatkan
+
+573
+00:26:01,366 --> 00:26:02,366
+visualisasinya tuh
+
+574
+00:26:02,366 --> 00:26:05,366
+Oh begini loh kira-kira pengukurannya
+
+575
+00:26:05,366 --> 00:26:06,366
+Nah
+
+576
+00:26:06,366 --> 00:26:08,366
+Ini ada lagi tadi
+
+577
+00:26:08,366 --> 00:26:09,366
+AUC ya
+
+578
+00:26:09,366 --> 00:26:12,365
+Kalau ini presisi-recall
+
+579
+00:26:12,365 --> 00:26:15,365
+Jadi dibikin perbandingannya presisi sama recall-nya berapa
+
+580
+00:26:15,365 --> 00:26:16,365
+Pada saat titik satu
+
+581
+00:26:16,365 --> 00:26:19,365
+Recallnya scan berapa garisnya
+
+582
+00:26:19,365 --> 00:26:21,364
+Diploting
+
+583
+00:26:21,364 --> 00:26:22,364
+Dua tadi diploting
+
+584
+00:26:22,364 --> 00:26:23,364
+Diaduk
+
+585
+00:26:23,364 --> 00:26:25,364
+Nah
+
+586
+00:26:25,364 --> 00:26:29,364
+Sehingga kita sebetulnya bisa mengarahkan
+
+587
+00:26:29,364 --> 00:26:30,364
+Seperti ini
+
+588
+00:26:30,364 --> 00:26:32,363
+ini bisa kepake
+
+589
+00:26:32,363 --> 00:26:33,363
+nanti tugas besar kedua
+
+590
+00:26:33,363 --> 00:26:35,363
+bisa dipake juga
+
+591
+00:26:35,363 --> 00:26:36,363
+buat DTA bisa
+
+592
+00:26:36,363 --> 00:26:37,363
+tapi kita harus bisa
+
+593
+00:26:37,363 --> 00:26:38,363
+lihat juga
+
+594
+00:26:38,363 --> 00:26:39,363
+oke pak
+
+595
+00:26:39,363 --> 00:26:40,363
+saya deteksi
+
+596
+00:26:40,363 --> 00:26:41,363
+misalnya
+
+597
+00:26:41,363 --> 00:26:42,363
+yang security deh
+
+598
+00:26:42,363 --> 00:26:43,362
+saya mendeteksi
+
+599
+00:26:43,362 --> 00:26:44,362
+IDS/IPS, Pak
+
+600
+00:26:44,362 --> 00:26:46,362
+Intrusion Prevention
+
+601
+00:26:46,362 --> 00:26:47,362
+sama detection
+
+602
+00:26:47,362 --> 00:26:49,362
+berarti sebenarnya
+
+603
+00:26:49,362 --> 00:26:50,362
+lebih penting apa ya
+
+604
+00:26:50,362 --> 00:26:52,362
+oh labeling pak
+
+605
+00:26:52,362 --> 00:26:53,362
+berarti saya akan
+
+606
+00:26:53,362 --> 00:26:54,361
+ngambil ke
+
+607
+00:26:54,361 --> 00:26:55,361
+kiri
+
+608
+00:26:55,361 --> 00:26:56,361
+class label
+
+609
+00:26:56,361 --> 00:26:57,361
+misalnya gitu ya
+
+610
+00:26:57,361 --> 00:26:58,361
+wah ternyata
+
+611
+00:26:58,361 --> 00:26:59,361
+salah
+
+612
+00:26:59,361 --> 00:27:00,361
+apa
+
+613
+00:27:00,361 --> 00:27:01,361
+kelasnya
+
+614
+00:27:01,361 --> 00:27:02,361
+sama-sama penting
+
+615
+00:27:02,361 --> 00:27:03,361
+atau enggak, oh ternyata
+
+616
+00:27:03,361 --> 00:27:05,360
+tidak lebih penting sebelahnya
+
+617
+00:27:05,360 --> 00:27:08,360
+berarti ambil yang kanan
+
+618
+00:27:08,360 --> 00:27:10,360
+baru habis itu dicek nih
+
+619
+00:27:10,360 --> 00:27:11,360
+F1 score, F05
+
+620
+00:27:11,360 --> 00:27:12,360
+atau F2, diukur
+
+621
+00:27:12,360 --> 00:27:15,360
+yang mana yang sesuai dengan pertanyaan saya
+
+622
+00:27:15,360 --> 00:27:18,359
+jadi
+
+623
+00:27:18,359 --> 00:27:19,359
+mau diukur semua boleh
+
+624
+00:27:19,359 --> 00:27:22,359
+tapi, kalau saya misalnya akan bertanya
+
+625
+00:27:22,359 --> 00:27:23,359
+mas, kenapa
+
+626
+00:27:23,359 --> 00:27:25,359
+kamu mengukurnya F1
+
+627
+00:27:25,359 --> 00:27:27,358
+padahal recall itu lebih penting daripada
+
+628
+00:27:27,358 --> 00:27:29,358
+precision, kenapa kamu tidak mengukur
+
+629
+00:27:29,358 --> 00:27:30,358
+F2
+
+630
+00:27:30,358 --> 00:27:32,358
+Kalau mengukurnya F2
+
+631
+00:27:32,358 --> 00:27:35,358
+Ya F1 sebenarnya juga gak salah-salah banget
+
+632
+00:27:35,358 --> 00:27:37,358
+Tapi akan lebih tepat lagi
+
+633
+00:27:37,358 --> 00:27:40,357
+Jika menggunakan F2
+
+634
+00:27:40,357 --> 00:27:43,357
+Akan lebih spesifik
+
+635
+00:27:43,357 --> 00:27:45,357
+Oke
+
+636
+00:27:45,357 --> 00:27:46,357
+Nah
+
+637
+00:27:46,357 --> 00:27:48,357
+Satu hal yang jangan dilupakan
+
+638
+00:27:48,357 --> 00:27:49,356
+Setelah kita mengolah ini semua
+
+639
+00:27:49,356 --> 00:27:51,356
+Mengolah ini semua
+
+640
+00:27:51,356 --> 00:27:52,356
+Hal ini adalah yang penting
+
+641
+00:27:52,356 --> 00:27:55,356
+Salah satunya itu adalah cross validation
+
+642
+00:27:55,356 --> 00:27:57,356
+Cross validation itu intinya apa sih
+
+643
+00:27:57,356 --> 00:27:58,356
+Jadi gini
+
+644
+00:27:58,356 --> 00:28:02,355
+Saya punya 5 contoh soal
+
+645
+00:28:02,355 --> 00:28:05,355
+5 contoh soal
+
+646
+00:28:05,355 --> 00:28:07,355
+Quiz misalnya gitu ya
+
+647
+00:28:07,355 --> 00:28:09,355
+Jadi untuk
+
+648
+00:28:09,355 --> 00:28:11,354
+Mencapai quiz tadi
+
+649
+00:28:11,354 --> 00:28:13,354
+Saya akan random menggunakan
+
+650
+00:28:13,354 --> 00:28:16,354
+Bukan random, saya akan menggunakan
+
+651
+00:28:16,354 --> 00:28:17,354
+Soal jenis kelima
+
+652
+00:28:17,354 --> 00:28:19,354
+Untuk di quizkan
+
+653
+00:28:19,354 --> 00:28:20,354
+1 sampai 4
+
+654
+00:28:20,354 --> 00:28:23,353
+Saya berikan kesempatan kalian untuk belajar
+
+655
+00:28:23,353 --> 00:28:24,353
+Sehingga
+
+656
+00:28:24,353 --> 00:28:27,353
+Kalian bisa mengukur keberhasilan kalian
+
+657
+00:28:27,353 --> 00:28:29,353
+Berdasarkan 4 jenis soal tadi
+
+658
+00:28:29,353 --> 00:28:31,353
+Belajar dari 4 jenis soal tadi
+
+659
+00:28:31,353 --> 00:28:33,352
+Diukur pakai soal yang kelima
+
+660
+00:28:33,352 --> 00:28:37,352
+Yang kedua, itu sudah dilakukan kan.
+
+661
+00:28:38,352 --> 00:28:39,352
+Wah Pak, nilai saya ternyata 80 Pak.
+
+662
+00:28:40,352 --> 00:28:41,352
+Oke, 80 sudah dapat.
+
+663
+00:28:42,352 --> 00:28:45,351
+Kemudian saya bilang, kita kuis ulang ya.
+
+664
+00:28:45,351 --> 00:28:46,351
+Oke Pak, ribut.
+
+665
+00:28:47,351 --> 00:28:50,351
+Tapi sekarang saya akan memberikan soal yang keempat.
+
+666
+00:28:52,351 --> 00:28:56,350
+Kalian gak tahu soal, kita pura-pura gak tahu dulu nih.
+
+667
+00:28:57,350 --> 00:28:58,350
+Kita pura-pura gak tahu dulu.
+
+668
+00:28:59,350 --> 00:29:01,350
+Kalian belajar pakai soal 1, 2, 3, dan 5.
+
+669
+00:29:02,350 --> 00:29:05,350
+Nanti diuji pakai yang keempat.
+
+670
+00:29:05,350 --> 00:29:07,349
+Wah, ternyata dari 80 jadi 89.
+
+671
+00:29:08,349 --> 00:29:09,349
+Gitu ya.
+
+672
+00:29:09,349 --> 00:29:11,349
+Oh, berbeda nih akurasinya.
+
+673
+00:29:11,349 --> 00:29:12,349
+Oke, dapat.
+
+674
+00:29:12,349 --> 00:29:14,349
+Nanti kemudian di term ketiganya,
+
+675
+00:29:15,349 --> 00:29:16,349
+saya ulang lagi.
+
+676
+00:29:16,349 --> 00:29:17,328
+Kita ujian lagi ya.
+
+677
+00:29:17,348 --> 00:29:19,348
+Saya kasih soalnya pakai soal yang ketiga.
+
+678
+00:29:20,348 --> 00:29:21,348
+Yang dibelajarin 1, 2, 4, 5.
+
+679
+00:29:22,348 --> 00:29:24,348
+Oke, dapat 70.
+
+680
+00:29:24,348 --> 00:29:25,348
+Wah, ada turun nilainya.
+
+681
+00:29:26,348 --> 00:29:27,348
+Nanti diuji lagi pakai yang kedua.
+
+682
+00:29:27,348 --> 00:29:29,347
+Belajar lagi 1, 3, 4, 5.
+
+683
+00:29:30,347 --> 00:29:31,347
+Wah, 90.
+
+684
+00:29:31,347 --> 00:29:32,347
+Terus belajar lagi pakai 1.
+
+685
+00:29:33,347 --> 00:29:34,347
+Sorry, ujiannya pakai 1.
+
+686
+00:29:34,347 --> 00:29:35,347
+Belajarnya 2-5
+
+687
+00:29:35,347 --> 00:29:36,347
+Wah dapet 100
+
+688
+00:29:36,347 --> 00:29:38,347
+Dari semuanya
+
+689
+00:29:38,347 --> 00:29:40,346
+Dibagi menjadi rata-rata
+
+690
+00:29:40,346 --> 00:29:41,346
+Dapet itu adalah
+
+691
+00:29:41,346 --> 00:29:42,346
+Akurasi
+
+692
+00:29:42,346 --> 00:29:43,346
+Presisi
+
+693
+00:29:43,346 --> 00:29:44,346
+Recall
+
+694
+00:29:44,346 --> 00:29:45,346
+F1
+
+695
+00:29:45,346 --> 00:29:46,346
+FN scorenya segala macam
+
+696
+00:29:46,346 --> 00:29:47,346
+Secara rata-rata
+
+697
+00:29:47,346 --> 00:29:48,346
+Setelah mendapatkan
+
+698
+00:29:48,346 --> 00:29:49,346
+Cross validation
+
+699
+00:29:49,346 --> 00:29:51,345
+Jadi di bolak-balik
+
+700
+00:29:51,345 --> 00:29:52,345
+Rata-rata saya
+
+701
+00:29:52,345 --> 00:29:54,345
+Menggunakan
+
+702
+00:29:54,345 --> 00:29:55,345
+5-fold cross-validation
+
+703
+00:29:55,345 --> 00:29:56,345
+5
+
+704
+00:29:56,345 --> 00:29:57,345
+Misal contohnya 5
+
+705
+00:29:57,345 --> 00:29:58,345
+Dapet rata-ratanya
+
+706
+00:29:58,345 --> 00:29:59,345
+Oh skor saya
+
+707
+00:29:59,345 --> 00:30:00,345
+86,4
+
+708
+00:30:00,345 --> 00:30:01,344
+Oh dapet A
+
+709
+00:30:01,344 --> 00:30:02,344
+Selesai
+
+710
+00:30:02,344 --> 00:30:04,344
+Boleh gak lebih?
+
+711
+00:30:04,344 --> 00:30:07,344
+Yang repot kitanya
+
+712
+00:30:07,344 --> 00:30:10,344
+Setelah saya melakukan 20-fold
+
+713
+00:30:10,344 --> 00:30:12,343
+Berarti ada 20 kali
+
+714
+00:30:12,343 --> 00:30:13,343
+Training dan testing
+
+715
+00:30:13,343 --> 00:30:16,343
+Boleh, gak salah
+
+716
+00:30:16,343 --> 00:30:17,343
+Cuma takes time biasanya
+
+717
+00:30:17,343 --> 00:30:19,343
+Nah tujuannya apa?
+
+718
+00:30:19,343 --> 00:30:20,343
+Reduce overfitting
+
+719
+00:30:20,343 --> 00:30:24,342
+Kenapa? Overfitting itu terjadi ketika kita belajar
+
+720
+00:30:24,342 --> 00:30:25,342
+Kita belajar
+
+721
+00:30:25,342 --> 00:30:28,342
+Kita tepat semua ujiannya di soal yang itu
+
+722
+00:30:28,342 --> 00:30:30,342
+Masalahnya adalah
+
+723
+00:30:30,342 --> 00:30:32,342
+Yang diujikan harusnya ada soal-soal
+
+724
+00:30:32,342 --> 00:30:34,341
+Yang dipelajari kemarin
+
+725
+00:30:34,341 --> 00:30:36,341
+nah kalau tiba-tiba nih
+
+726
+00:30:36,341 --> 00:30:38,341
+di tengah, di ujiannya itu
+
+727
+00:30:38,341 --> 00:30:40,341
+sorry, pada saat ujian
+
+728
+00:30:40,341 --> 00:30:43,341
+ganti dosen, tipe soalnya beda
+
+729
+00:30:43,341 --> 00:30:44,341
+ya kan jadi bermasalah
+
+730
+00:30:44,341 --> 00:30:45,340
+pak saya kan gak belajarin itu
+
+731
+00:30:45,340 --> 00:30:47,340
+kami tidak mempelajari itu
+
+732
+00:30:47,340 --> 00:30:50,340
+ya kalau ujian di kelas mah
+
+733
+00:30:50,340 --> 00:30:52,340
+ini ya, kalau
+
+734
+00:30:52,340 --> 00:30:54,340
+kalau di kelas mah
+
+735
+00:30:54,340 --> 00:30:56,339
+yaudah gak apa-apaan, kita skip
+
+736
+00:30:56,339 --> 00:30:58,339
+misalnya gitu, kalau di mesin gak bisa
+
+737
+00:30:58,339 --> 00:31:00,339
+wah salah tebak, salah
+
+738
+00:31:00,339 --> 00:31:02,339
+nah itu terjadi overfitting
+
+739
+00:31:02,339 --> 00:31:04,339
+jadi yang akurasinya tinggi-tinggi banget
+
+740
+00:31:04,339 --> 00:31:06,339
+98, 99, 100
+
+741
+00:31:06,339 --> 00:31:08,338
+95 atas lah
+
+742
+00:31:08,338 --> 00:31:11,338
+itu rentan untuk terjadi overfitting
+
+743
+00:31:11,338 --> 00:31:13,338
+rentan terjadi overfitting
+
+744
+00:31:13,338 --> 00:31:14,338
+intinya apa?
+
+745
+00:31:14,338 --> 00:31:15,338
+overfitting itu dia hanya belajar
+
+746
+00:31:15,338 --> 00:31:18,337
+dia hanya bisa menjawab yang dia tahu aja
+
+747
+00:31:18,337 --> 00:31:20,337
+di luar itu salah
+
+748
+00:31:20,337 --> 00:31:24,337
+kalau underfitting apa?
+
+749
+00:31:25,337 --> 00:31:26,337
+overfitting kan
+
+750
+00:31:26,337 --> 00:31:27,337
+dia bagus tapi gitu
+
+751
+00:31:27,337 --> 00:31:29,336
+dapat data baru berantakan
+
+752
+00:31:29,336 --> 00:31:31,336
+kalau underfitting dia gak belajar
+
+753
+00:31:31,336 --> 00:31:33,336
+ujiannya juga jelek
+
+754
+00:31:33,336 --> 00:31:35,336
+nah
+
+755
+00:31:35,336 --> 00:31:38,336
+ini tugasnya itu untuk meredam itu
+
+756
+00:31:38,336 --> 00:31:40,335
+untuk meredam si
+
+757
+00:31:40,335 --> 00:31:41,335
+overfitting
+
+758
+00:31:41,335 --> 00:31:44,335
+oke next tahap yang kedua
+
+759
+00:31:44,335 --> 00:31:46,335
+untuk mengukur regresi
+
+760
+00:31:46,335 --> 00:31:48,335
+regresi ingat
+
+761
+00:31:48,335 --> 00:31:50,335
+kalau di
+
+762
+00:31:50,335 --> 00:31:52,334
+klasifikasi yang diukur adalah
+
+763
+00:31:52,334 --> 00:31:54,334
+akurasinya
+
+764
+00:31:54,334 --> 00:31:56,334
+akurasi precision recall
+
+765
+00:31:56,334 --> 00:31:58,334
+F1, FN
+
+766
+00:31:58,334 --> 00:31:59,334
+terus ROC, PR
+
+767
+00:31:59,334 --> 00:32:02,333
+PR-ROC, terus kemudian
+
+768
+00:32:02,333 --> 00:32:03,333
+lakukan cross-validation, segala macam
+
+769
+00:32:03,333 --> 00:32:05,333
+dan lain-lain
+
+770
+00:32:05,333 --> 00:32:07,333
+kalau di
+
+771
+00:32:07,333 --> 00:32:10,333
+regresi, yang diukur adalah error
+
+772
+00:32:10,333 --> 00:32:12,333
+kenapa yang diukur error?
+
+773
+00:32:12,333 --> 00:32:14,332
+karena kita mencoba menarik garis
+
+774
+00:32:14,332 --> 00:32:16,332
+mau itu linear atau non-linear
+
+775
+00:32:16,332 --> 00:32:18,332
+atau polynomial, itu ditarik
+
+776
+00:32:18,332 --> 00:32:20,332
+garisnya, kemudian
+
+777
+00:32:20,332 --> 00:32:22,332
+berdasarkan hasil data yang dimiliki
+
+778
+00:32:22,332 --> 00:32:24,331
+jarak kesalahannya berapa
+
+779
+00:32:24,331 --> 00:32:26,331
+jarak kesalahan ini
+
+780
+00:32:26,331 --> 00:32:28,331
+berapa ini yang akan kita ukur
+
+781
+00:32:28,331 --> 00:32:31,331
+Sehingga ketika ada data baru
+
+782
+00:32:31,331 --> 00:32:33,331
+Miringnya berapa
+
+783
+00:32:33,331 --> 00:32:35,330
+Bener gak? Tepat gak di garis ini?
+
+784
+00:32:37,330 --> 00:32:38,330
+Tentunya ngukurnya tadi
+
+785
+00:32:38,330 --> 00:32:39,330
+Pake data uji
+
+786
+00:32:39,330 --> 00:32:42,330
+Data training membuat di garis ini
+
+787
+00:32:42,330 --> 00:32:44,330
+Terus data ujinya dilempar
+
+788
+00:32:44,330 --> 00:32:47,329
+Data ujinya dilempar ke sini
+
+789
+00:32:47,329 --> 00:32:50,329
+Habis itu dapatlah error kita berapa
+
+790
+00:32:50,329 --> 00:32:52,329
+Yang diukur? Banyak
+
+791
+00:32:52,329 --> 00:32:53,329
+Banyak
+
+792
+00:32:53,329 --> 00:32:56,329
+Tapi tentunya tidak semuanya
+
+793
+00:32:56,329 --> 00:32:58,328
+Boleh milih
+
+794
+00:32:58,328 --> 00:33:07,328
+Boleh milih, ada MAE, ada RAE, ada MSE, RSE, RMSE ini kemarin udah dibahas sebagiannya
+
+795
+00:33:07,328 --> 00:33:13,327
+Kemudian MAPE, MPE, sama R², gitu ya, banyak
+
+796
+00:33:13,327 --> 00:33:21,326
+MAE, Mean Absolute Error, memberikan gambaran tentang seberapa besar kesalahan prediksi model dalam unit yang sama dengan data asli
+
+797
+00:33:21,326 --> 00:33:27,326
+Mungkin besaran rata-rata dalam serangkaian prediksi tanpa mempertimbangkan arahnya
+
+798
+00:33:27,326 --> 00:33:29,326
+Jadi dia nggak peduli, mau ke atas, mau ke bawah, dia nggak peduli.
+
+799
+00:33:30,325 --> 00:33:31,325
+Mau positif, mau negatif, nggak peduli.
+
+800
+00:33:32,325 --> 00:33:34,325
+Semakin kecil nilai MAE, semakin baik modelnya.
+
+801
+00:33:35,325 --> 00:33:37,325
+Targetnya adalah mengecilkan MAE.
+
+802
+00:33:38,325 --> 00:33:42,324
+Jadi kalau yang tadi, menaikkan akurasi, menaikkan presisi recall F1,
+
+803
+00:33:43,324 --> 00:33:45,324
+kalau yang di sini, menurunkan error.
+
+804
+00:33:46,324 --> 00:33:49,324
+Ini rasanya rumus ini sudah keluar di Komdat/Kodekom.
+
+805
+00:33:49,324 --> 00:33:53,323
+Kebetulan saya ngajarin Komdat/Kodekom, jadi ternyata ada MAE, ada MSE, gitu-gitu ya.
+
+806
+00:33:53,323 --> 00:33:58,323
+Jadi data asli dikurang data prediksi, mau berapa pun nilainya diabsolutkan,
+
+807
+00:33:59,323 --> 00:34:05,322
+dikumpulin semua selisih errornya, semua data uji dikumpulin errornya berapa,
+
+808
+00:34:05,322 --> 00:34:06,322
+kemudian dirata-ratakan.
+
+809
+00:34:08,322 --> 00:34:16,321
+Kemudian RAE, rasio antara jumlah selisih absolut kesalahan model dengan jumlah kesalahan absolut
+
+810
+00:34:16,321 --> 00:34:21,321
+jika model hanya menggunakan rata-rata data sebagai prediksi,
+
+811
+00:34:21,321 --> 00:34:24,321
+memberikan gambaran tentang seberapa baik model dibandingkan dengan model
+
+812
+00:34:24,321 --> 00:34:27,320
+yang hanya mengandalkan nilai rata-rata sebagai prediksi.
+
+813
+00:34:28,320 --> 00:34:31,320
+Kira-kira sama seperti tadi, cuman tidak dibagi.
+
+814
+00:34:31,320 --> 00:34:38,319
+Kalau ini mendapatkan komposisi rasionya saja.
+
+815
+00:34:39,319 --> 00:34:43,319
+Kemudian, Mean Squared Error dikuadratkan.
+
+816
+00:34:44,319 --> 00:34:49,318
+Ini tugasnya itu memberikan penalty yang lebih besar, outlier makin dibuang.
+
+817
+00:34:49,318 --> 00:34:52,318
+yang ada outlier
+
+818
+00:34:52,318 --> 00:34:54,318
+misalnya ternyata kita punya garis
+
+819
+00:34:54,318 --> 00:34:56,318
+ada pencilan yang jauh jaraknya
+
+820
+00:34:56,318 --> 00:34:57,318
+itu semakin dibuang
+
+821
+00:34:57,318 --> 00:35:00,317
+semakin ditandain
+
+822
+00:35:00,317 --> 00:35:02,317
+oh ini outlier nih, jangan sampai salah
+
+823
+00:35:02,317 --> 00:35:05,317
+nah tugasnya
+
+824
+00:35:05,317 --> 00:35:06,317
+cuma seperti itu
+
+825
+00:35:06,317 --> 00:35:08,317
+kemudian ada
+
+826
+00:35:08,317 --> 00:35:11,316
+RSE relatif sama
+
+827
+00:35:11,316 --> 00:35:13,316
+kayak tadi, ada perbandingan
+
+828
+00:35:13,316 --> 00:35:14,316
+rasionya saja
+
+829
+00:35:14,316 --> 00:35:16,316
+kemudian RMSE, tadi sudah
+
+830
+00:35:16,316 --> 00:35:19,316
+dilempar, si MSE sudah dilempar jauh
+
+831
+00:35:19,316 --> 00:35:20,315
+errornya yang outlier dibuang,
+
+832
+00:35:21,315 --> 00:35:22,315
+sekarang diredam.
+
+833
+00:35:24,315 --> 00:35:26,315
+Ini sangat sensitif terhadap outlier,
+
+834
+00:35:26,315 --> 00:35:28,315
+memberikan penalti besar terhadap kesalahan yang besar.
+
+835
+00:35:30,315 --> 00:35:31,314
+Rumusnya seperti ini.
+
+836
+00:35:32,314 --> 00:35:33,294
+Sama seperti error.
+
+837
+00:35:33,314 --> 00:35:34,314
+Jadi MSE,
+
+838
+00:35:35,314 --> 00:35:36,314
+MAE,
+
+839
+00:35:36,314 --> 00:35:37,314
+Mean Absolute Error.
+
+840
+00:35:37,314 --> 00:35:38,294
+Errornya diukur,
+
+841
+00:35:38,314 --> 00:35:39,314
+E-nya,
+
+842
+00:35:39,314 --> 00:35:40,314
+errornya diukur,
+
+843
+00:35:40,314 --> 00:35:41,294
+diselisihkan,
+
+844
+00:35:41,314 --> 00:35:42,293
+A, Absolute,
+
+845
+00:35:42,313 --> 00:35:43,313
+dibutlakkan,
+
+846
+00:35:44,313 --> 00:35:45,313
+M, MAE,
+
+847
+00:35:45,313 --> 00:35:47,313
+M,
+
+848
+00:35:48,313 --> 00:35:49,313
+rata-rata.
+
+849
+00:35:50,313 --> 00:35:56,312
+Errornya diabsolutkan, kemudian dirata-ratakan dari seluruh data.
+
+850
+00:35:57,312 --> 00:36:03,312
+Terus kemudian MSE, errornya dikuadratkan, lalu dibagi rata-rata.
+
+851
+00:36:04,311 --> 00:36:11,311
+Root Mean Squared Error, RMSE, errornya dikuadratkan, dirata-rata, diakarkan.
+
+852
+00:36:14,311 --> 00:36:17,310
+MAPE, Mean Absolute Percentage Error, ini pernah saya bahas.
+
+853
+00:36:17,310 --> 00:36:21,310
+Errornya dibikin persen
+
+854
+00:36:21,310 --> 00:36:22,310
+Berapa persen semuanya
+
+855
+00:36:22,310 --> 00:36:25,310
+Error tadi, tapi diabsolutkan
+
+856
+00:36:25,310 --> 00:36:27,309
+Baru dirata-rata
+
+857
+00:36:27,309 --> 00:36:32,309
+Kemudian ini MPE
+
+858
+00:36:32,309 --> 00:36:34,309
+Kurang lebih sebenarnya sama, tapi tidak absolut
+
+859
+00:36:34,309 --> 00:36:36,309
+Kalau yang tadi absolut
+
+860
+00:36:36,309 --> 00:36:37,308
+Kalau yang ini tidak
+
+861
+00:36:37,308 --> 00:36:40,308
+R², mengukur proporsi variasi
+
+862
+00:36:40,308 --> 00:36:42,308
+Range-nya semuanya
+
+863
+00:36:42,308 --> 00:36:44,308
+Range-nya semuanya adalah 0-1
+
+864
+00:36:44,308 --> 00:36:47,308
+Jadi targetnya itu
+
+865
+00:36:47,308 --> 00:36:49,307
+1 itu sempurna errornya
+
+866
+00:36:49,307 --> 00:36:51,307
+sorry, kalau yang error itu
+
+867
+00:36:51,307 --> 00:36:53,307
+sempurna errornya
+
+868
+00:36:53,307 --> 00:36:55,307
+kalau yang 0 tidak ada error
+
+869
+00:36:55,307 --> 00:36:56,307
+tapi kalau di R²
+
+870
+00:36:56,307 --> 00:36:59,306
+semakin besar nilainya, semakin baik
+
+871
+00:36:59,306 --> 00:37:01,306
+variasi datanya semakin
+
+872
+00:37:01,306 --> 00:37:03,306
+sempurna, bisa kelihatan
+
+873
+00:37:03,306 --> 00:37:05,306
+sehingga MAE, MAPE
+
+874
+00:37:05,306 --> 00:37:07,306
+MSE, MPE, RSE
+
+875
+00:37:07,306 --> 00:37:09,306
+RAE, RMSE
+
+876
+00:37:09,306 --> 00:37:11,305
+dan lain-lain, targetnya adalah menurunkan
+
+877
+00:37:11,305 --> 00:37:13,305
+error, untuk yang di R²
+
+878
+00:37:13,305 --> 00:37:15,305
+menaikkan R-nya
+
+879
+00:37:15,305 --> 00:37:17,305
+lambangnya
+
+880
+00:37:17,305 --> 00:37:19,305
+R²
+
+881
+00:37:19,305 --> 00:37:22,304
+targetnya semakin tinggi
+
+882
+00:37:22,304 --> 00:37:24,304
+perbedaannya apa?
+
+883
+00:37:24,304 --> 00:37:26,304
+kita lihat, absolute dan kwadrat
+
+884
+00:37:26,304 --> 00:37:27,304
+MAE
+
+885
+00:37:27,304 --> 00:37:29,304
+versus MSE, R², RMSE
+
+886
+00:37:29,304 --> 00:37:31,304
+MAE memberikan bobot sebanding, errornya
+
+887
+00:37:31,304 --> 00:37:33,303
+10, dihitung 10 kali
+
+888
+00:37:33,303 --> 00:37:34,303
+error 1
+
+889
+00:37:34,303 --> 00:37:38,303
+MSE memberikan hukuman yang lebih berat
+
+890
+00:37:38,303 --> 00:37:40,303
+pada error besar, error 10
+
+891
+00:37:40,303 --> 00:37:42,303
+dihitung 100 kali, errornya 1
+
+892
+00:37:42,303 --> 00:37:44,302
+akibatnya apa? lebih sensitif
+
+893
+00:37:44,302 --> 00:37:45,302
+terhadap outlier
+
+894
+00:37:45,302 --> 00:37:48,302
+RMSE sama sensitifnya
+
+895
+00:37:48,302 --> 00:37:50,302
+dengan RMSE, tapi satuannya lebih kecil
+
+896
+00:37:50,302 --> 00:37:51,302
+karena kembali
+
+897
+00:37:51,302 --> 00:37:54,301
+RMSE selalu lebih besar dari
+
+898
+00:37:54,301 --> 00:37:55,301
+daripada MAE
+
+899
+00:37:55,301 --> 00:37:58,301
+kemudian relatif terhadap
+
+900
+00:37:58,301 --> 00:38:01,301
+baseline, RAE, RSE, dan R²
+
+901
+00:38:01,301 --> 00:38:02,301
+pembandingnya adalah model
+
+902
+00:38:02,301 --> 00:38:04,301
+paling sederhana, yaitu
+
+903
+00:38:04,301 --> 00:38:05,300
+selalu mendebak rata-rata
+
+904
+00:38:05,300 --> 00:38:08,300
+RAE atau RSE kurang dari satu
+
+905
+00:38:08,300 --> 00:38:09,300
+berarti model lebih baik
+
+906
+00:38:09,300 --> 00:38:12,300
+dari tebakan rata-rata
+
+907
+00:38:12,300 --> 00:38:13,300
+satu lebih buruk
+
+908
+00:38:13,300 --> 00:38:16,299
+R² bisa negatif
+
+909
+00:38:16,299 --> 00:38:18,299
+Bisa minus
+
+910
+00:38:18,299 --> 00:38:20,299
+Oke
+
+911
+00:38:20,299 --> 00:38:22,299
+Yang ketiga perbedaannya adalah
+
+912
+00:38:22,299 --> 00:38:23,299
+MAPE dan MPE
+
+913
+00:38:23,299 --> 00:38:24,299
+MAPE pakai mutlak
+
+914
+00:38:24,299 --> 00:38:25,299
+Yang MPE tidak
+
+915
+00:38:25,299 --> 00:38:28,298
+MPE mendekati nilai 0
+
+916
+00:38:28,298 --> 00:38:30,298
+Belum tentu bagus
+
+917
+00:38:30,298 --> 00:38:31,298
+Karena error positif dan negatif
+
+918
+00:38:31,298 --> 00:38:32,298
+Bisa saling menghapus
+
+919
+00:38:32,298 --> 00:38:35,298
+Kalau di MAPE karena diaabsolutkan
+
+920
+00:38:35,298 --> 00:38:36,298
+Error tetap error
+
+921
+00:38:36,298 --> 00:38:38,297
+Mau dia errornya ke atas
+
+922
+00:38:38,297 --> 00:38:39,297
+Mau errornya ke bawah
+
+923
+00:38:39,297 --> 00:38:40,297
+Dia tetap
+
+924
+00:38:40,297 --> 00:38:41,297
+Jadi makanya jarang juga
+
+925
+00:38:41,297 --> 00:38:42,297
+Sebenarnya menggunakan MPE
+
+926
+00:38:42,297 --> 00:38:45,297
+karena bisa jadi menolkan
+
+927
+00:38:45,297 --> 00:38:46,297
+yang satu errornya satu
+
+928
+00:38:46,297 --> 00:38:48,297
+yang nomor dua errornya min satu
+
+929
+00:38:48,297 --> 00:38:50,296
+error rata-rata berapa?
+
+930
+00:38:50,296 --> 00:38:51,296
+0
+
+931
+00:38:51,296 --> 00:38:52,296
+gitu ya
+
+932
+00:38:52,296 --> 00:38:53,296
+habis ya
+
+933
+00:38:53,296 --> 00:38:54,296
+oke
+
+934
+00:38:54,296 --> 00:38:58,296
+kemudian lanjut lagi ke
+
+935
+00:38:58,296 --> 00:38:59,296
+clustering
+
+936
+00:39:00,295 --> 00:39:02,295
+gak terlalu banyak lah
+
+937
+00:39:02,295 --> 00:39:04,295
+saya bahasnya juga jarang banget
+
+938
+00:39:04,295 --> 00:39:05,295
+megang di clustering
+
+939
+00:39:05,295 --> 00:39:06,295
+gitu ya
+
+940
+00:39:06,295 --> 00:39:07,295
+tapi
+
+941
+00:39:07,295 --> 00:39:08,295
+ini cukup terkenal
+
+942
+00:39:08,295 --> 00:39:09,295
+bukan cukup terkenal
+
+943
+00:39:09,295 --> 00:39:10,295
+memang rata-rata
+
+944
+00:39:10,295 --> 00:39:11,295
+ini yang digunakan nih
+
+945
+00:39:11,295 --> 00:39:12,295
+silhouette coefficient
+
+946
+00:39:12,295 --> 00:39:13,295
+ya
+
+947
+00:39:13,295 --> 00:39:14,294
+balik lagi
+
+948
+00:39:14,294 --> 00:39:15,294
+ke atas dulu
+
+949
+00:39:15,294 --> 00:39:17,294
+Termasuk unsupervised, tidak berlabel.
+
+950
+00:39:17,294 --> 00:39:23,293
+Sehingga kita gak bisa mengukur dibandingkan data prediksi, dibandingkan dengan data yang aktual.
+
+951
+00:39:23,293 --> 00:39:25,293
+Gak bisa kita ukur begitu.
+
+952
+00:39:25,293 --> 00:39:27,293
+Kenapa? Karena yang ini kita gak punya label.
+
+953
+00:39:28,293 --> 00:39:33,292
+Tujuan mengelompokkan data yang mirip sedekat mungkin dan memisahkan data yang tidak mirip sejauh mungkin.
+
+954
+00:39:34,292 --> 00:39:36,292
+Contoh pengukuran informasi, silhouette coefficient.
+
+955
+00:39:37,292 --> 00:39:38,292
+Yang paling sering dipakai itu.
+
+956
+00:39:39,292 --> 00:39:41,292
+Rand Index, Mutual Information juga suka dipakai.
+
+957
+00:39:41,292 --> 00:39:45,291
+Kemudian CH Index, Davies-Bouldin Index, Dunn Index.
+
+958
+00:39:45,291 --> 00:39:47,291
+Kita lihat
+
+959
+00:39:47,291 --> 00:39:49,291
+Silhouette coefficient
+
+960
+00:39:49,291 --> 00:39:51,291
+B dikurang A dibagi
+
+961
+00:39:51,291 --> 00:39:52,291
+Maximum A dan B
+
+962
+00:39:52,291 --> 00:39:55,290
+A adalah jarak rata-rata sebuah sampel
+
+963
+00:39:55,290 --> 00:39:57,290
+Dengan sampel lainnya di klaster yang sama
+
+964
+00:39:57,290 --> 00:39:59,290
+B jarak sebuah sampel
+
+965
+00:39:59,290 --> 00:40:00,290
+Lainnya
+
+966
+00:40:00,290 --> 00:40:03,290
+Di klaster tetangga terdekat
+
+967
+00:40:03,290 --> 00:40:05,290
+Nilainya berada di range
+
+968
+00:40:05,290 --> 00:40:06,289
+Minus 1 sampai 1
+
+969
+00:40:06,289 --> 00:40:08,289
+Minus 1
+
+970
+00:40:08,289 --> 00:40:10,289
+Menginikasikan klasternya salah
+
+971
+00:40:10,289 --> 00:40:12,289
+0 dia adanya overlapping
+
+972
+00:40:12,289 --> 00:40:14,289
+Kalau 1 dia terpisah
+
+973
+00:40:14,289 --> 00:40:15,289
+Dengan byte
+
+974
+00:40:15,289 --> 00:40:17,288
+dan dia klasternya padat
+
+975
+00:40:17,288 --> 00:40:19,288
+ini ilustrasinya
+
+976
+00:40:19,288 --> 00:40:24,288
+saya ada di titik yang hijau
+
+977
+00:40:24,288 --> 00:40:25,288
+saya akan mengukur A nya
+
+978
+00:40:25,288 --> 00:40:26,288
+saya akan melihat
+
+979
+00:40:26,288 --> 00:40:28,287
+oh klaster saya itu di
+
+980
+00:40:28,287 --> 00:40:30,287
+1, 2, 3, 4, 5 yang ungu
+
+981
+00:40:30,287 --> 00:40:32,287
+saya dapat nih
+
+982
+00:40:32,287 --> 00:40:33,287
+oh rata-rata saya di jarak di berapa
+
+983
+00:40:33,287 --> 00:40:36,287
+terus kemudian saya mengukur lagi
+
+984
+00:40:36,287 --> 00:40:38,287
+di B saya jaraknya berapa
+
+985
+00:40:38,287 --> 00:40:40,286
+nah saya harus memastikan
+
+986
+00:40:40,286 --> 00:40:42,286
+bahwa saya itu lebih dekat ke A
+
+987
+00:40:42,286 --> 00:40:44,286
+daripada dekat ke B
+
+988
+00:40:44,286 --> 00:40:49,286
+Harus lebih kecil jaraknya
+
+989
+00:40:49,286 --> 00:40:51,285
+Kalau jaraknya dia jauh
+
+990
+00:40:51,285 --> 00:40:53,285
+Berarti dia salah kamar
+
+991
+00:40:53,285 --> 00:40:56,285
+Ilustrasinya begitu kira-kira
+
+992
+00:40:56,285 --> 00:40:57,285
+Oke
+
+993
+00:40:57,285 --> 00:40:59,285
+For any point E
+
+994
+00:40:59,285 --> 00:41:02,284
+BI dikurang AI dibagi maksimumnya berapa
+
+995
+00:41:02,284 --> 00:41:03,284
+Sehingga dia akan melihat
+
+996
+00:41:03,284 --> 00:41:04,284
+Silhouette indexnya
+
+997
+00:41:04,284 --> 00:41:06,284
+Saya itu lebih dekat ke bawah
+
+998
+00:41:06,284 --> 00:41:08,284
+Gak sampai minus
+
+999
+00:41:08,284 --> 00:41:11,284
+Kalau minus berarti kan B nya lebih jauh
+
+1000
+00:41:11,284 --> 00:41:13,283
+Idealnya targetnya adalah
+
+1001
+00:41:13,283 --> 00:41:14,283
+Silhouette indexnya 1
+
+1002
+00:41:14,283 --> 00:41:17,283
+oke, ini caranya contoh
+
+1003
+00:41:17,283 --> 00:41:18,283
+kita skip saja
+
+1004
+00:41:18,283 --> 00:41:20,283
+kita bisa juga lebih cepat
+
+1005
+00:41:20,283 --> 00:41:22,283
+ya, kasih contoh
+
+1006
+00:41:22,283 --> 00:41:25,282
+nanti bisa dihitung lagi
+
+1007
+00:41:25,282 --> 00:41:27,282
+nah, at least tadi ya
+
+1008
+00:41:27,282 --> 00:41:30,282
+sudah tiga jenis pengukuran
+
+1009
+00:41:30,282 --> 00:41:31,282
+performansi
+
+1010
+00:41:31,282 --> 00:41:33,282
+yang pertama tadi ada
+
+1011
+00:41:33,282 --> 00:41:34,281
+untuk klasifikasi ada
+
+1012
+00:41:34,281 --> 00:41:37,281
+akurasi, pesisi, recall, FN
+
+1013
+00:41:37,281 --> 00:41:40,281
+terus untuk diregresi
+
+1014
+00:41:40,281 --> 00:41:42,281
+bisa mengukur MAPE, MI, MSE
+
+1015
+00:41:42,281 --> 00:41:44,281
+dan seterusnya, sampai R²
+
+1016
+00:41:44,281 --> 00:41:45,280
+yang ketiga
+
+1017
+00:41:45,280 --> 00:41:48,280
+di clustering, itu beda lagi
+
+1018
+00:41:48,280 --> 00:41:50,280
+cara ngukurnya. Jadi,
+
+1019
+00:41:50,280 --> 00:41:51,280
+jangan sampai nanti
+
+1020
+00:41:51,280 --> 00:41:54,280
+ketika kalian mengukur
+
+1021
+00:41:54,280 --> 00:41:55,280
+sebuah penelitian,
+
+1022
+00:41:56,279 --> 00:41:57,279
+saya tadi TAG,
+
+1023
+00:41:57,279 --> 00:41:59,279
+jangan sampai
+
+1024
+00:41:59,279 --> 00:42:02,279
+ngukur, kamu ngapain mas?
+
+1025
+00:42:02,279 --> 00:42:03,279
+Saya melakukan klasifikasi.
+
+1026
+00:42:04,279 --> 00:42:06,279
+Kamu ngukurin apa? Errornya apa?
+
+1027
+00:42:09,278 --> 00:42:10,278
+Itu kurang tepat.
+
+1028
+00:42:11,278 --> 00:42:12,278
+Walaupun sebenarnya
+
+1029
+00:42:12,278 --> 00:42:14,278
+tidak akurat itu sebenarnya kan error ya.
+
+1030
+00:42:14,278 --> 00:42:16,278
+Salah tebak itu kan error sebenarnya.
+
+1031
+00:42:17,278 --> 00:42:18,278
+Sebenarnya kan begitu.
+
+1032
+00:42:18,278 --> 00:42:20,277
+Tapi gak bisa seperti itu statementnya.
+
+1033
+00:42:20,277 --> 00:42:22,277
+Biarlah yang regresi tetap disebut error.
+
+1034
+00:42:23,277 --> 00:42:24,277
+Biarlah yang
+
+1035
+00:42:24,277 --> 00:42:26,277
+klasifikasi disebutnya
+
+1036
+00:42:26,277 --> 00:42:28,277
+true positive atau akurasi.
+
+1037
+00:42:30,276 --> 00:42:32,276
+Jangan sampai nanti klastering
+
+1038
+00:42:32,276 --> 00:42:34,276
+membahas akurasi.
+
+1039
+00:42:35,276 --> 00:42:36,276
+Bukan akurasi yang diukur
+
+1040
+00:42:36,276 --> 00:42:38,276
+tapi silhouette index
+
+1041
+00:42:38,276 --> 00:42:39,276
+dan yang lain-lainnya tadi.
+
+1042
+00:42:40,275 --> 00:42:41,275
+Silhouette coefficient, Rand Index,
+
+1043
+00:42:42,275 --> 00:42:43,275
+mutual information, dan lain-lain ini.
+
+1044
+00:42:43,275 --> 00:42:45,275
+Targetnya jangan sampai salah hitung.
+
+1045
+00:42:45,275 --> 00:42:47,275
+Kenapa? Karena setiap
+
+1046
+00:42:47,275 --> 00:42:50,275
+cara, setiap metode
+
+1047
+00:42:50,275 --> 00:42:51,274
+itu punya
+
+1048
+00:42:51,274 --> 00:42:55,274
+metode pengukuran yang berbeda-beda
+
+1049
+00:42:55,274 --> 00:42:57,274
+nah setelah diukur
+
+1050
+00:42:57,274 --> 00:42:58,274
+performance-nya dapat
+
+1051
+00:42:58,274 --> 00:43:01,274
+ini yang saya tekankan berkali-kali
+
+1052
+00:43:01,274 --> 00:43:03,273
+lakukan perbandingan
+
+1053
+00:43:03,273 --> 00:43:04,273
+model
+
+1054
+00:43:04,273 --> 00:43:07,273
+ada model 1, model 2, model 3
+
+1055
+00:43:07,273 --> 00:43:09,273
+dibagi, dicek, isinya mana
+
+1056
+00:43:09,273 --> 00:43:11,273
+yang paling oke
+
+1057
+00:43:11,273 --> 00:43:15,272
+ini yang tugas kalian nanti itu ada
+
+1058
+00:43:15,272 --> 00:43:16,272
+di sini, yang banyaknya itu di sini
+
+1059
+00:43:16,272 --> 00:43:19,272
+sehingga nanti bisa ketemu pak, ternyata
+
+1060
+00:43:19,272 --> 00:43:21,272
+setelah saya melakukan cross-validation,
+
+1061
+00:43:22,272 --> 00:43:23,272
+saya melakukan klasifikasi
+
+1062
+00:43:23,272 --> 00:43:24,272
+menggunakan
+
+1063
+00:43:24,272 --> 00:43:26,271
+lima model,
+
+1064
+00:43:26,271 --> 00:43:29,271
+seluruhnya cross-validation, ternyata model dua
+
+1065
+00:43:29,271 --> 00:43:30,271
+yang paling baik, Pak, dari seluruhnya.
+
+1066
+00:43:31,271 --> 00:43:33,271
+Oke, in the end, kamu pakai model dua.
+
+1067
+00:43:34,271 --> 00:43:35,270
+Dalam kasus
+
+1068
+00:43:35,270 --> 00:43:37,270
+kamu, data setmu seperti itu,
+
+1069
+00:43:38,270 --> 00:43:39,270
+model dua yang paling bagus,
+
+1070
+00:43:39,270 --> 00:43:41,270
+maka model dua adalah yang
+
+1071
+00:43:41,270 --> 00:43:43,270
+di-choose model. Baru di-choose modelnya
+
+1072
+00:43:43,270 --> 00:43:44,270
+dipasang di deployment.
+
+1073
+00:43:46,269 --> 00:43:47,269
+Ini dia tugas besar kedua
+
+1074
+00:43:47,269 --> 00:43:49,269
+di sini kitarananya.
+
+1075
+00:43:49,269 --> 00:43:51,269
+oke
+
+1076
+00:43:51,269 --> 00:43:53,269
+membandingkan model, coba kita lihat
+
+1077
+00:43:53,269 --> 00:43:56,269
+pak, saya sudah menggunakan
+
+1078
+00:43:56,269 --> 00:43:58,268
+dua model pak, saya ngetes 10 kali
+
+1079
+00:43:58,268 --> 00:44:00,268
+yang model 1
+
+1080
+00:44:00,268 --> 00:44:02,268
+model 1 itu
+
+1081
+00:44:02,268 --> 00:44:03,268
+dari
+
+1082
+00:44:03,268 --> 00:44:07,268
+10 kali uji, 1, 2, 3, 4, 5, 6
+
+1083
+00:44:07,268 --> 00:44:08,267
+6 kali dia valid pak
+
+1084
+00:44:08,267 --> 00:44:10,267
+sehingga akurasi saya
+
+1085
+00:44:10,267 --> 00:44:12,267
+sampai pak 60
+
+1086
+00:44:12,267 --> 00:44:13,267
+60%
+
+1087
+00:44:13,267 --> 00:44:16,267
+sedangkan saya pakai model yang kedua
+
+1088
+00:44:16,267 --> 00:44:18,267
+konfigurasinya
+
+1089
+00:44:18,267 --> 00:44:20,266
+berbeda nih, saya pakai model kedua
+
+1090
+00:44:20,266 --> 00:44:22,266
+dengan data uji yang sama, data training yang sama
+
+1091
+00:44:22,266 --> 00:44:25,266
+saya hanya mendapatkan 5 kali
+
+1092
+00:44:25,266 --> 00:44:28,266
+yang valid, saya dapat
+
+1093
+00:44:28,266 --> 00:44:30,265
+perbandingannya, kalau saya pakai model 1
+
+1094
+00:44:30,265 --> 00:44:32,265
+akurasi saya 60, kalau saya pakai
+
+1095
+00:44:32,265 --> 00:44:34,265
+model 2 akurasi saya 50
+
+1096
+00:44:34,265 --> 00:44:36,265
+jawabannya adalah, kalau berdasarkan
+
+1097
+00:44:36,265 --> 00:44:38,265
+akurasi, saya akan menggunakan
+
+1098
+00:44:38,265 --> 00:44:41,264
+model 1, balik lagi
+
+1099
+00:44:41,264 --> 00:44:42,264
+bisnis intelijennya apa?
+
+1100
+00:44:42,264 --> 00:44:44,264
+bisnis understandingnya tadi apa?
+
+1101
+00:44:45,264 --> 00:44:46,264
+kalau cuma sekedar akurasi, it's okay
+
+1102
+00:44:46,264 --> 00:44:48,264
+ya sudah, berdasarkan akurasi
+
+1103
+00:44:48,264 --> 00:44:50,264
+kamu menentukan kesimpulanmu
+
+1104
+00:44:50,264 --> 00:44:54,263
+Tapi kalau berdasarkan tadi, misalnya credit card fraud,
+
+1105
+00:44:55,263 --> 00:44:57,263
+berdasarkan data itu, maka kamu harus memikirkan,
+
+1106
+00:44:57,263 --> 00:44:59,263
+oh recallnya lebih penting.
+
+1107
+00:44:59,263 --> 00:45:01,263
+Bandingin recall satu dibandingin sama recall dua.
+
+1108
+00:45:02,263 --> 00:45:03,242
+Oke?
+
+1109
+00:45:03,262 --> 00:45:05,262
+Kemudian, ini lagi tren nih, satu nih.
+
+1110
+00:45:05,262 --> 00:45:07,262
+Ini baru saya tambahin hari ini nih.
+
+1111
+00:45:08,262 --> 00:45:09,262
+Ah, saya tambahin.
+
+1112
+00:45:09,262 --> 00:45:10,262
+Ablation study.
+
+1113
+00:45:10,262 --> 00:45:11,262
+Ini lagi ngetren banget nih.
+
+1114
+00:45:12,262 --> 00:45:16,261
+Suka di paper, saya kemarin dalam dua hari tiga paper.
+
+1115
+00:45:16,261 --> 00:45:19,261
+Saya submit, saya olah secara PC.
+
+1116
+00:45:19,261 --> 00:45:20,261
+Permintaannya gak jauh-jauh dari sini.
+
+1117
+00:45:20,261 --> 00:45:22,261
+lakukan Ablation Study.
+
+1118
+00:45:22,261 --> 00:45:23,261
+Apa sih Ablation Study?
+
+1119
+00:45:24,261 --> 00:45:27,260
+Misal, saya punya 19 fitur.
+
+1120
+00:45:28,260 --> 00:45:31,260
+Kan saya udah lakukan fitur selection ya.
+
+1121
+00:45:31,260 --> 00:45:34,260
+Mau pakai heatmap, mau pakai fitur importance, terserah.
+
+1122
+00:45:35,260 --> 00:45:38,259
+Sehingga saya punya keputusan bahwa saya pakai 5.
+
+1123
+00:45:38,259 --> 00:45:41,259
+Saya pakai 5 fitur saja yang bagus-bagusnya saja.
+
+1124
+00:45:42,259 --> 00:45:44,259
+Pertanyaannya, lakukan Ablation Study.
+
+1125
+00:45:45,259 --> 00:45:46,259
+Gimana kalau 6?
+
+1126
+00:45:46,259 --> 00:45:47,258
+Gimana kalau 4?
+
+1127
+00:45:48,258 --> 00:45:49,238
+Gimana kalau 3?
+
+1128
+00:45:49,258 --> 00:45:50,258
+Efeknya yang mana yang bagus?
+
+1129
+00:45:50,258 --> 00:45:53,258
+sehingga disini kita harus menguji
+
+1130
+00:45:53,258 --> 00:45:55,258
+kalau kita menguji cuma pakai 3
+
+1131
+00:45:55,258 --> 00:45:57,258
+data kita seperti apa
+
+1132
+00:45:57,258 --> 00:45:59,257
+kita pakai 4 data kita seperti apa
+
+1133
+00:45:59,257 --> 00:46:01,257
+pakai 5 gimana
+
+1134
+00:46:01,257 --> 00:46:05,257
+dari 3 pengujian tadi
+
+1135
+00:46:05,257 --> 00:46:06,257
+3 training
+
+1136
+00:46:06,257 --> 00:46:07,257
+3 model tadi
+
+1137
+00:46:07,257 --> 00:46:09,256
+itu kita bisa lihat pak
+
+1138
+00:46:09,256 --> 00:46:11,256
+ternyata berdasarkan
+
+1139
+00:46:11,256 --> 00:46:13,256
+fitur importance kita bisa ambil 5
+
+1140
+00:46:13,256 --> 00:46:15,256
+tapi ternyata gitu saya tambahin 6
+
+1141
+00:46:15,256 --> 00:46:17,256
+akurasinya lebih bagus pak
+
+1142
+00:46:17,256 --> 00:46:20,255
+sehingga kita bisa menang
+
+1143
+00:46:20,255 --> 00:46:22,255
+disitu, kita bisa
+
+1144
+00:46:22,255 --> 00:46:24,255
+punya statement bahwa 6 itu adalah
+
+1145
+00:46:24,255 --> 00:46:26,255
+yang terbaik, 6 model itu
+
+1146
+00:46:26,255 --> 00:46:28,255
+penggunaan 6 fitur itu
+
+1147
+00:46:28,255 --> 00:46:29,255
+adalah yang terbaik
+
+1148
+00:46:29,255 --> 00:46:31,254
+gitu, ablation study
+
+1149
+00:46:31,254 --> 00:46:34,254
+kemudian bisa jadi
+
+1150
+00:46:34,254 --> 00:46:36,254
+Pak, kami menggunakan ensemble learning
+
+1151
+00:46:36,254 --> 00:46:37,254
+Pak, pernah dengar ensemble learning
+
+1152
+00:46:37,254 --> 00:46:40,254
+kita menggabungkan beberapa metode menjadi
+
+1153
+00:46:40,254 --> 00:46:42,253
+satu, ada
+
+1154
+00:46:42,253 --> 00:46:43,253
+di paper yang saya bahas di
+
+1155
+00:46:43,253 --> 00:46:45,253
+2024 akhir
+
+1156
+00:46:45,253 --> 00:46:47,253
+saya lihat 2024 akhir
+
+1157
+00:46:47,253 --> 00:46:49,253
+traffic prediction
+
+1158
+00:46:49,253 --> 00:46:51,253
+enhancement apa
+
+1159
+00:46:51,253 --> 00:46:53,252
+saya memvote dari 29 model
+
+1160
+00:46:53,252 --> 00:46:55,252
+saya udah bahas ini, 29 model
+
+1161
+00:46:55,252 --> 00:46:57,252
+saya vote yang mana yang terbaik
+
+1162
+00:46:57,252 --> 00:46:59,252
+terus kemudian saya vote lagi yang mana yang terbaik
+
+1163
+00:46:59,252 --> 00:47:01,252
+dua kali
+
+1164
+00:47:01,252 --> 00:47:03,252
+ensemble
+
+1165
+00:47:03,252 --> 00:47:04,251
+yang pertama
+
+1166
+00:47:04,251 --> 00:47:08,251
+kualifikasi, yang kedua ensemble
+
+1167
+00:47:08,251 --> 00:47:09,251
+nah
+
+1168
+00:47:09,251 --> 00:47:11,251
+saya pakai 6
+
+1169
+00:47:11,251 --> 00:47:14,251
+di paper itu memang gak ditanya, kebetulan waktu itu
+
+1170
+00:47:14,251 --> 00:47:15,250
+gak ada cerita tentang
+
+1171
+00:47:15,250 --> 00:47:18,250
+ablation study, disini
+
+1172
+00:47:18,250 --> 00:47:20,250
+sekarang udah trendnya ablation study, akan ditanya
+
+1173
+00:47:20,250 --> 00:47:22,250
+Mas, kenapa kamu pakai 6 machine learning?
+
+1174
+00:47:23,250 --> 00:47:24,250
+Coba 5, apa yang terjadi?
+
+1175
+00:47:24,250 --> 00:47:26,249
+Apakah akurasi final mau akan meningkat?
+
+1176
+00:47:26,249 --> 00:47:27,249
+Atau seperti apa?
+
+1177
+00:47:28,249 --> 00:47:31,249
+Nah, ini yang harus kita lakukan.
+
+1178
+00:47:31,249 --> 00:47:34,249
+Sebelum kita menentukan ini, model yang kita pakai,
+
+1179
+00:47:34,249 --> 00:47:36,249
+kita harus menentukan, meyakinkan bahwa
+
+1180
+00:47:36,249 --> 00:47:38,248
+hasil Ablation Study kita itu adalah
+
+1181
+00:47:38,248 --> 00:47:41,248
+apa yang kita usulkan adalah yang terbaik.
+
+1182
+00:47:43,248 --> 00:47:45,248
+Ini penting nih, kalau kata saya ini sekarang lagi penting.
+
+1183
+00:47:47,248 --> 00:47:48,247
+Oke, in the end.
+
+1184
+00:47:48,247 --> 00:47:49,247
+Kesimpulan.
+
+1185
+00:47:49,247 --> 00:47:54,247
+Setiap pendekatan Machine Learning dapat digunakan pada data set yang berbeda
+
+1186
+00:47:54,247 --> 00:47:58,247
+Sehingga memiliki metode pengukuran yang berbeda-beda
+
+1187
+00:47:59,246 --> 00:48:00,246
+Bisa berbeda
+
+1188
+00:48:01,246 --> 00:48:03,246
+Kemudian lakukan cross-validation
+
+1189
+00:48:03,246 --> 00:48:10,245
+Saya, kalau diklasifikasi kita jelas bisa melakukan cross-validation
+
+1190
+00:48:10,245 --> 00:48:12,245
+Kalau di regresi, kalau time series
+
+1191
+00:48:12,245 --> 00:48:16,245
+Kayaknya bentuknya bukan cross-validation yang dilipat-lipat
+
+1192
+00:48:16,245 --> 00:48:18,245
+Dicocok-cocokin
+
+1193
+00:48:18,245 --> 00:48:20,245
+karena biasanya kalau regresi kan
+
+1194
+00:48:20,245 --> 00:48:21,244
+arahnya bisa jadi time series ya
+
+1195
+00:48:21,244 --> 00:48:24,244
+jadi itu bisa jadi kayak timingnya
+
+1196
+00:48:24,244 --> 00:48:26,244
+windownya yang digeser-geser
+
+1197
+00:48:26,244 --> 00:48:28,244
+misal data kita dari
+
+1198
+00:48:28,244 --> 00:48:30,244
+tahun 2000 sampai
+
+1199
+00:48:30,244 --> 00:48:32,243
+2010, misal
+
+1200
+00:48:32,243 --> 00:48:34,243
+saya bikin trainingnya ada 2006
+
+1201
+00:48:34,243 --> 00:48:35,243
+untuk mengprediksi 2007
+
+1202
+00:48:35,243 --> 00:48:38,243
+yang berikutnya saya trainingnya 2001
+
+1203
+00:48:38,243 --> 00:48:40,243
+sampai 2007
+
+1204
+00:48:40,243 --> 00:48:42,243
+saya bikin 2006
+
+1205
+00:48:42,243 --> 00:48:44,242
+2006
+
+1206
+00:48:44,242 --> 00:48:45,242
+ya digeser setahun lagi
+
+1207
+00:48:45,242 --> 00:48:48,242
+digeser setahun, digeser setahun, dapatlah error ntar-rata
+
+1208
+00:48:48,242 --> 00:48:50,242
+itu bisa, begitu juga bisa
+
+1209
+00:48:50,242 --> 00:48:54,241
+seleksi model dapat dilakukan dengan
+
+1210
+00:48:54,241 --> 00:48:55,241
+membandingkan
+
+1211
+00:48:55,241 --> 00:48:59,241
+performansi dari setiap model yang diimplementasi
+
+1212
+00:48:59,241 --> 00:49:02,241
+seleksi model, jadi jangan
+
+1213
+00:49:02,241 --> 00:49:05,240
+ambil kesimpulan, apalagi di TA
+
+1214
+00:49:05,240 --> 00:49:06,240
+Pak, kami mau
+
+1215
+00:49:06,240 --> 00:49:08,240
+menggunakan decision tree, kenapa?
+
+1216
+00:49:08,240 --> 00:49:10,240
+paling gampang, gak bisa
+
+1217
+00:49:10,240 --> 00:49:12,240
+itu gak bisa, tapi
+
+1218
+00:49:12,240 --> 00:49:14,240
+Pak, kenapa pakai decision tree?
+
+1219
+00:49:14,240 --> 00:49:16,239
+setelah kami melakukan pengujian
+
+1220
+00:49:16,239 --> 00:49:19,239
+decision tree memberikan performance yang paling
+
+1221
+00:49:19,239 --> 00:49:20,239
+bagus untuk data set ini
+
+1222
+00:49:20,239 --> 00:49:23,239
+maka itu adalah
+
+1223
+00:49:23,239 --> 00:49:24,239
+konklusi finalnya
+
+1224
+00:49:24,239 --> 00:49:29,238
+setelah terpilih, maka siap
+
+1225
+00:49:29,238 --> 00:49:30,238
+untuk deploy
+
+1226
+00:49:30,238 --> 00:49:34,238
+oke, kira-kira
+
+1227
+00:49:34,238 --> 00:49:36,238
+seperti itu saja, selesai
+
+1228
+00:49:36,238 --> 00:49:41,237
+gitu ya, kira-kira ya
+
+1229
+00:49:41,237 --> 00:49:44,237
+pas, kira-kira
+
+1230
+00:49:44,237 --> 00:49:46,237
+materinya satu jam, sedikit saya cepatkan
+
+1231
+00:49:46,237 --> 00:49:47,237
+karena saya mau
+
+1232
+00:49:47,237 --> 00:49:49,236
+ke bawah lagi memantau
+
+1233
+00:49:49,236 --> 00:49:52,236
+capstone design
+
+1234
+00:49:52,236 --> 00:50:08,235
+Oke, kemarin saya lihat ada yang mau presentasi ya.
+
+1235
+00:50:09,235 --> 00:50:13,234
+Hari ini saya punya jadwal kira-kira habis makan siang sedikit gitu ya.
+
+1236
+00:50:13,234 --> 00:50:18,234
+Ini setengah 11, gak lama lagi nanti saya mau ke bawah.
+
+1237
+00:50:19,234 --> 00:50:20,234
+Bisa jadi setengah 12 saya balik ke atas.
+
+1238
+00:50:21,234 --> 00:50:26,233
+Ya mungkin sekitar jam 12.45 mungkin bisa gitu ya.
+
+1239
+00:50:28,233 --> 00:50:31,233
+12.45 boleh nanti ke sini kalau ada yang mau.
+
+1240
+00:50:31,233 --> 00:50:34,232
+Atau tadi ada yang minta untuk besok
+
+1241
+00:50:34,232 --> 00:50:36,232
+Silakan standby saja.
+
+1242
+00:50:36,232 --> 00:50:38,232
+Kalau untuk besok silahkan standby
+
+1243
+00:50:38,232 --> 00:50:40,232
+Oke
+
+1244
+00:50:40,232 --> 00:50:45,231
+Ini saya presensi dulu
+
+1245
+00:50:45,231 --> 00:50:46,231
+Data-data hadir
+
+1246
+00:50:46,231 --> 00:50:49,231
+Hari ini
+
+1247
+00:50:49,231 --> 00:50:52,231
+17 Desember
+
+1248
+00:50:52,231 --> 00:51:28,227
+Mengisi presensi/BAP Data Sains dan Analisis
+
+1249
+00:51:28,227 --> 00:51:32,227
+Oke pertemuan ke-14
+
+1250
+00:51:32,227 --> 00:51:38,227
+Sesuaikan materinya ke-14
+
+1251
+00:51:38,227 --> 00:51:39,226
+Evaluasi
+
+1252
+00:51:39,226 --> 00:51:40,226
+Udah sama lagi
+
+1253
+00:51:40,226 --> 00:51:44,226
+Oke
+
+1254
+00:51:44,226 --> 00:51:46,226
+Rafi Ibrahim ada
+
+1255
+00:51:46,226 --> 00:51:52,225
+Tolong dikasih tau ya siapa yang ikut capstone di bawah ya
+
+1256
+00:51:52,225 --> 00:51:53,225
+Saya gak hafal semuanya
+
+1257
+00:51:53,225 --> 00:51:56,225
+Oke, Ferdi Jova ada
+
+1258
+00:51:56,225 --> 00:51:57,225
+Hadir, Pak
+
+1259
+00:51:57,225 --> 00:52:00,225
+Oke
+
+1260
+00:52:00,225 --> 00:52:02,224
+Vernando Pramudia ada
+
+1261
+00:52:02,224 --> 00:52:05,224
+Hadir, Pak
+
+1262
+00:52:05,224 --> 00:52:08,224
+Marsha Islami
+
+1263
+00:52:08,224 --> 00:52:10,224
+Capstone rasanya ya
+
+1264
+00:52:10,224 --> 00:52:11,224
+Hadir, Pak
+
+1265
+00:52:11,224 --> 00:52:13,223
+Di bawah ya, Marsha ya
+
+1266
+00:52:13,223 --> 00:52:15,223
+Ya, di bawah, Pak
+
+1267
+00:52:15,223 --> 00:52:16,223
+Oke
+
+1268
+00:52:16,223 --> 00:52:18,223
+Rafi Ibrahim ada di bawah, enggak
+
+1269
+00:52:18,223 --> 00:52:22,223
+Kenapa, Pak
+
+1270
+00:52:22,223 --> 00:52:23,222
+Rafi Ibrahim
+
+1271
+00:52:23,222 --> 00:52:27,222
+Rafi Ibrahim ya ada di bawah juga Pak
+
+1272
+00:52:27,222 --> 00:52:28,222
+Ada di bawah juga
+
+1273
+00:52:28,222 --> 00:52:29,222
+Oke
+
+1274
+00:52:29,222 --> 00:52:30,222
+Nabila Meizahra
+
+1275
+00:52:30,222 --> 00:52:32,222
+Hadir Pak
+
+1276
+00:52:32,222 --> 00:52:36,221
+Faisal Basir
+
+1277
+00:52:36,221 --> 00:52:39,221
+Hadir Pak
+
+1278
+00:52:39,221 --> 00:52:43,221
+Fahmi Husaini Umbara
+
+1279
+00:52:43,221 --> 00:52:46,220
+Hadir
+
+1280
+00:52:48,220 --> 00:52:52,220
+Heziran hadir
+
+1281
+00:52:52,220 --> 00:52:53,220
+Hadir Pak
+
+1282
+00:52:53,220 --> 00:52:55,220
+Maheswara hadir
+
+1283
+00:52:55,220 --> 00:52:58,219
+Hadir Pak
+
+1284
+00:52:58,219 --> 00:52:59,219
+Prisilia
+
+1285
+00:52:59,219 --> 00:53:01,219
+Hadir Pak
+
+1286
+00:53:01,219 --> 00:53:04,219
+Reza Herdiana Putra
+
+1287
+00:53:04,219 --> 00:53:07,218
+Hadir Pak
+
+1288
+00:53:07,218 --> 00:53:11,218
+Irhan Fadil Hatidi
+
+1289
+00:53:11,218 --> 00:53:14,218
+Hadir Pak
+
+1290
+00:53:14,218 --> 00:53:15,218
+Oke
+
+1291
+00:53:15,218 --> 00:53:17,218
+Divya Tanjung
+
+1292
+00:53:17,218 --> 00:53:19,217
+Hadir Pak
+
+1293
+00:53:19,217 --> 00:53:23,217
+Nawal Maula Putri
+
+1294
+00:53:23,217 --> 00:53:25,217
+Hadir Pak
+
+1295
+00:53:25,217 --> 00:53:27,217
+Oke
+
+1296
+00:53:27,217 --> 00:53:31,216
+Muhammad Saifullah Zidane Dinar
+
+1297
+00:53:31,216 --> 00:53:32,216
+Hadir Pak
+
+1298
+00:53:32,216 --> 00:53:35,216
+Raditya Satria
+
+1299
+00:53:35,216 --> 00:53:37,216
+Satrama
+
+1300
+00:53:37,216 --> 00:53:38,216
+Hadir Pak
+
+1301
+00:53:38,216 --> 00:53:42,215
+Najuan Muhammad
+
+1302
+00:53:42,215 --> 00:53:45,215
+Hadir Pak
+
+1303
+00:53:45,215 --> 00:53:47,215
+Salosa Amri Pamungkas
+
+1304
+00:53:47,215 --> 00:53:49,215
+Faiz, ada Faiz?
+
+1305
+00:53:59,214 --> 00:54:00,214
+Gak ada Faiz
+
+1306
+00:54:00,214 --> 00:54:03,213
+Firdaus Arief Ramadhani
+
+1307
+00:54:03,213 --> 00:54:05,213
+Hadir Pak
+
+1308
+00:54:05,213 --> 00:54:11,213
+Muhammad Fatihuddin Albanjari
+
+1309
+00:54:11,213 --> 00:54:14,212
+Hadir Pak
+
+1310
+00:54:14,212 --> 00:54:16,212
+Sheikh Hatami
+
+1311
+00:54:16,212 --> 00:54:22,212
+Hadir Pak, hadir
+
+1312
+00:54:22,212 --> 00:54:23,212
+Oke
+
+1313
+00:54:23,212 --> 00:54:25,211
+Dari Amar Zaki
+
+1314
+00:54:25,211 --> 00:54:27,211
+Satu di Faiz Pak
+
+1315
+00:54:27,211 --> 00:54:32,211
+Ronald Christian Dwi Karis
+
+1316
+00:54:32,211 --> 00:54:33,211
+Hadir Pak
+
+1317
+00:54:33,211 --> 00:54:36,210
+Dimas Judanto Syaputra
+
+1318
+00:54:36,210 --> 00:54:38,210
+Hadir Pak
+
+1319
+00:54:38,210 --> 00:54:42,210
+Muhammad Amar Zaki
+
+1320
+00:54:42,210 --> 00:54:43,210
+Hadir Pak
+
+1321
+00:54:43,210 --> 00:54:50,209
+Fandy Rifky Melani Saputra
+
+1322
+00:54:50,209 --> 00:54:52,209
+Hadir Pak
+
+1323
+00:54:52,209 --> 00:54:54,209
+Zacky Yusup Hakim
+
+1324
+00:54:54,209 --> 00:54:56,209
+Hadir Pak
+
+1325
+00:54:56,209 --> 00:55:00,208
+Noval Cahya Ramadana
+
+1326
+00:55:00,208 --> 00:55:02,208
+Hadir Pak
+
+1327
+00:55:02,208 --> 00:55:04,208
+Atah
+
+1328
+00:55:04,208 --> 00:55:06,208
+Hadir Pak
+
+1329
+00:55:06,208 --> 00:55:10,207
+Muhammad Agil Saefudin
+
+1330
+00:55:10,207 --> 00:55:14,207
+Hadir Pak
+
+1331
+00:55:14,207 --> 00:55:15,207
+Agil, ada Agil
+
+1332
+00:55:15,207 --> 00:55:16,207
+Hadir Pak
+
+1333
+00:55:16,207 --> 00:55:18,207
+M. Marcheliano Taji Suryana
+
+1334
+00:55:18,207 --> 00:55:22,206
+Hadir Pak
+
+1335
+00:55:22,206 --> 00:55:23,206
+Hadir
+
+1336
+00:55:23,206 --> 00:55:25,206
+Hasmi Muhammad Bakir
+
+1337
+00:55:25,206 --> 00:55:28,206
+Hadir Pak
+
+1338
+00:55:28,206 --> 00:55:31,205
+Rahmat Hamdi Siregar
+
+1339
+00:55:31,205 --> 00:55:34,205
+Hadir Pak
+
+1340
+00:55:34,205 --> 00:55:36,205
+Al Qorni
+
+1341
+00:55:36,205 --> 00:55:42,204
+Daffa Hermansyah
+
+1342
+00:55:42,204 --> 00:55:44,204
+Hadir Pak
+
+1343
+00:55:44,204 --> 00:55:47,204
+Imade Marcelo
+
+1344
+00:55:47,204 --> 00:55:49,204
+Hadir Pak
+
+1345
+00:55:49,204 --> 00:55:50,204
+Ni Wayan Sachi
+
+1346
+00:55:50,204 --> 00:55:54,203
+Hadir Pak
+
+1347
+00:55:54,203 --> 00:55:57,203
+Khalif Rifandi ada
+
+1348
+00:55:57,203 --> 00:55:58,203
+Hadir Pak
+
+1349
+00:55:58,203 --> 00:55:59,203
+Khaled
+
+1350
+00:55:59,203 --> 00:56:01,203
+Hadir Pak
+
+1351
+00:56:01,203 --> 00:56:04,202
+Satriwa Arjuna
+
+1352
+00:56:04,202 --> 00:56:05,202
+Hadir Pak
+
+1353
+00:56:05,202 --> 00:56:09,202
+Zidan, Faizan, Ramadan
+
+1354
+00:56:09,202 --> 00:56:11,202
+Hadir Pak
+
+1355
+00:56:11,202 --> 00:56:15,201
+Dedy Vanhoutand Manullang
+
+1356
+00:56:15,201 --> 00:56:17,201
+Hadir Pak
+
+1357
+00:56:17,201 --> 00:56:19,201
+Oke, Nafis Rafti
+
+1358
+00:56:19,201 --> 00:56:25,200
+Gak ada, Nafis Rafti
+
+1359
+00:56:25,200 --> 00:56:29,200
+Yuliani, Rafli Fasha
+
+1360
+00:56:29,200 --> 00:56:32,200
+Tio Ramansyah
+
+1361
+00:56:32,200 --> 00:56:33,200
+Hadir Pak
+
+1362
+00:56:33,200 --> 00:56:35,200
+Mana Tio ada?
+
+1363
+00:56:36,200 --> 00:56:37,200
+Hadir Pak
+
+1364
+00:56:37,200 --> 00:56:38,200
+Oke
+
+1365
+00:56:41,200 --> 00:56:43,200
+Saya sudah submit BAP.
+
+1366
+00:56:43,200 --> 00:56:45,200
+Yes, siapa?
+
+1367
+00:56:46,200 --> 00:56:48,200
+Faiz Rohadi hadir Pak
+
+1368
+00:56:48,200 --> 00:56:49,200
+mic-nya lagi gak bisa
+
+1369
+00:56:49,200 --> 00:56:50,200
+masa?
+
+1370
+00:56:52,200 --> 00:56:53,200
+gak ada di mic-nya kok Pak
+
+1371
+00:56:53,200 --> 00:56:54,200
+Faiz Rohadi
+
+1372
+00:56:54,200 --> 00:56:56,200
+mana gak ada
+
+1373
+00:56:56,200 --> 00:56:58,200
+itu Pak tuh
+
+1374
+00:56:58,200 --> 00:57:01,200
+oke udah
+
+1375
+00:57:01,200 --> 00:57:02,200
+udah saya hadirkan
+
+1376
+00:57:02,200 --> 00:57:03,200
+oke
+
+1377
+00:57:03,200 --> 00:57:05,200
+secara materi
+
+1378
+00:57:05,200 --> 00:57:06,200
+sudah selesai semua
+
+1379
+00:57:06,200 --> 00:57:08,200
+Perkuliahan Data Science
+
+1380
+00:57:08,200 --> 00:57:09,200
+gitu ya
+
+1381
+00:57:09,200 --> 00:57:11,200
+jadi saya juga mohon maaf
+
+1382
+00:57:11,200 --> 00:57:12,200
+kalau hari pertemuan terakhir
+
+1383
+00:57:12,200 --> 00:57:13,200
+saya tidak
+
+1384
+00:57:13,200 --> 00:57:14,200
+masuk ke kelas
+
+1385
+00:57:14,200 --> 00:57:15,200
+gitu ya
+
+1386
+00:57:15,200 --> 00:57:16,200
+tapi insya Allah
+
+1387
+00:57:16,200 --> 00:57:19,200
+materinya sudah komplit semua
+
+1388
+00:57:19,200 --> 00:57:20,200
+silakan dimaksimalkan
+
+1389
+00:57:20,200 --> 00:57:22,200
+dari apa yang bisa
+
+1390
+00:57:22,200 --> 00:57:23,200
+yang sudah saya sampaikan
+
+1391
+00:57:23,200 --> 00:57:25,200
+silakan dimaksimalkan
+
+1392
+00:57:25,200 --> 00:57:26,200
+untuk mengerjakan tugas besar 2
+
+1393
+00:57:26,200 --> 00:57:30,200
+kemudian untuk pertemuan 13
+
+1394
+00:57:30,200 --> 00:57:31,200
+tidak perlu diganti
+
+1395
+00:57:31,200 --> 00:57:33,200
+akan saya hadirkan saja semuanya
+
+1396
+00:57:33,200 --> 00:57:35,200
+saya gunakan untuk silakan
+
+1397
+00:57:35,200 --> 00:57:36,200
+mengerjakan tugas besarnya ya
+
+1398
+00:57:36,200 --> 00:57:39,200
+kemudian sebagai informasi
+
+1399
+00:57:39,200 --> 00:57:40,200
+sekitar tanggal
+
+1400
+00:57:40,200 --> 00:57:44,200
+kita tuh uas tanggal
+
+1401
+00:57:44,200 --> 00:57:48,200
+tanggal berapa kita uas itu
+
+1402
+00:57:48,200 --> 00:57:51,200
+Januari 2027
+
+1403
+00:57:51,200 --> 00:57:53,200
+tanggal 4 ya, kalau saya tanggal 4 sampai tanggal 9
+
+1404
+00:57:53,200 --> 00:57:55,200
+oke, ini
+
+1405
+00:57:55,200 --> 00:57:57,200
+masih banyak yang belum berhasil
+
+1406
+00:57:57,200 --> 00:58:00,200
+mencocokkan jadwal dengan saya untuk presentasi
+
+1407
+00:58:00,200 --> 00:58:01,200
+nah ini tolong sekalian
+
+1408
+00:58:01,200 --> 00:58:03,200
+coba dicari terus
+
+1409
+00:58:03,200 --> 00:58:05,200
+jadwalnya, sampai saya bisa
+
+1410
+00:58:05,200 --> 00:58:07,200
+gitu ya, kita sama-sama bisa, kalian presentasi
+
+1411
+00:58:07,200 --> 00:58:08,200
+saya juga hadir disini
+
+1412
+00:58:08,200 --> 00:58:11,200
+tapi sayangnya, saya nanti
+
+1413
+00:58:11,200 --> 00:58:13,200
+hanya ada standby disini
+
+1414
+00:58:13,200 --> 00:58:16,200
+dari tanggal 4 sampai tanggal
+
+1415
+00:58:16,200 --> 00:58:17,200
+9
+
+1416
+00:58:17,200 --> 00:58:25,200
+Seingin saya sih masih ada waktu nanti untuk sampai nilai di tanggal 18 sampai tanggal 21-22 gitu ya
+
+1417
+00:58:25,200 --> 00:58:26,200
+Untuk sampai nilai terakhir
+
+1418
+00:58:26,200 --> 00:58:31,200
+Jadi minggu depan kan Flexible Week
+
+1419
+00:58:31,200 --> 00:58:37,200
+Tanggal 28 itu satu minggu setelah Flexible Week
+
+1420
+00:58:37,200 --> 00:58:40,200
+Itu masa pengumpulan Tubes 2 ya
+
+1421
+00:58:40,200 --> 00:58:46,200
+Nah jadi saya mengharapkan di minggu ini
+
+1422
+00:58:46,200 --> 00:58:48,200
+Minggu ini
+
+1423
+00:58:48,200 --> 00:58:51,200
+Di tanggal 28-an itu juga boleh gitu ya
+
+1424
+00:58:51,200 --> 00:58:54,200
+Nanti sambil paralel sebelum tahun baruan itu
+
+1425
+00:58:54,200 --> 00:58:55,200
+Terus dicicil ya
+
+1426
+00:58:55,200 --> 00:58:57,200
+Karena saya sudah tidak ada masuk ke kelas sama sekali
+
+1427
+00:58:57,200 --> 00:59:00,200
+Begitu juga di proposal
+
+1428
+00:59:00,200 --> 00:59:01,200
+Saya sudah tidak masuk kelas lagi
+
+1429
+00:59:01,200 --> 00:59:05,200
+Ini saya minta untuk persiapan:
+
+1430
+00:59:05,200 --> 00:59:09,200
+Presentasi tugas besar 1
+
+1431
+00:59:09,200 --> 00:59:10,200
+Sudah selesai di minggu 28
+
+1432
+00:59:10,200 --> 00:59:12,200
+Semuanya gitu ya
+
+1433
+00:59:12,200 --> 00:59:14,200
+Minggu tanggal 28-an itu sudah selesai semua
+
+1434
+00:59:14,200 --> 00:59:15,200
+Kemudian di tanggal 4
+
+1435
+00:59:15,200 --> 00:59:17,200
+langsung rally di Tubes 2
+
+1436
+00:59:17,200 --> 00:59:20,200
+jadi deadline pengumpulan Tubes 1 [catatan: merujuk lisan saat membahas Tubes 1 & 2 paralel]
+
+1437
+00:59:20,200 --> 00:59:21,200
+di tanggal 28
+
+1438
+00:59:21,200 --> 00:59:24,200
+saya kasih tanggal 30 deh
+
+1439
+00:59:24,200 --> 00:59:26,200
+dari 31-nya siap-siap
+
+1440
+00:59:26,200 --> 00:59:27,200
+bakar-bakar sate kan kalian
+
+1441
+00:59:27,200 --> 00:59:30,200
+baruan, tapi 30-nya
+
+1442
+00:59:30,200 --> 00:59:31,200
+silahkan diselesaikan dulu
+
+1443
+00:59:31,200 --> 00:59:33,200
+laporannya dikumpulkan
+
+1444
+00:59:33,200 --> 00:59:37,200
+kemudian presentasi Tubes 2
+
+1445
+00:59:37,200 --> 00:59:39,200
+bisa mulai tanggal 4 sampai tanggal 8
+
+1446
+00:59:39,200 --> 00:59:41,200
+terus kemudian di tanggal 10
+
+1447
+00:59:41,200 --> 00:59:43,200
+sampai 16 saya tidak ada di tempat
+
+1448
+00:59:43,200 --> 00:59:45,200
+nanti bisa lagi
+
+1449
+00:59:45,200 --> 00:59:47,200
+harusnya di tanggal 18 sampai tanggal 20an itu.
+
+1450
+00:59:48,200 --> 00:59:49,200
+Untuk presentasi Tubes 2.
+
+1451
+00:59:50,200 --> 00:59:53,200
+Oke, mungkin segitu saja yang bisa saya sampaikan.
+
+1452
+00:59:54,200 --> 00:59:59,200
+Pertemuan 15 itu nanti akan digantikan dengan jatahnya presentasi.
+
+1453
+00:59:59,200 --> 01:00:00,200
+16 juga seperti itu kira-kira.
+
+1454
+01:00:02,200 --> 01:00:04,200
+Kira-kira itu saja yang bisa saya sampaikan.
+
+1455
+01:00:05,200 --> 01:00:10,200
+Lebih dan kurangnya saya mohon maaf jika ada kesalahan
+
+1456
+01:00:10,200 --> 01:00:12,200
+di sisi penjadwalan, delivery materi,
+
+1457
+01:00:12,200 --> 01:00:15,200
+Di sisi sulitnya menemui saya untuk presentasi
+
+1458
+01:00:15,200 --> 01:00:16,200
+Saya disclaimer di semua
+
+1459
+01:00:16,200 --> 01:00:17,200
+Mohon maaf
+
+1460
+01:00:17,200 --> 01:00:20,200
+Sampai jumpa lagi
+
+1461
+01:00:20,200 --> 01:00:21,200
+Mungkin di
+
+1462
+01:00:21,200 --> 01:00:24,200
+Kuliahan semester depan
+
+1463
+01:00:24,200 --> 01:00:25,200
+Tidak ada saya yang mengajar
+
+1464
+01:00:25,200 --> 01:00:27,200
+Selain data science untuk mata kuliah pilihan
+
+1465
+01:00:27,200 --> 01:00:29,200
+Mungkin di sidang TA
+
+1466
+01:00:29,200 --> 01:00:32,200
+Oke kira-kira seperti itu saja
+
+1467
+01:00:32,200 --> 01:00:34,200
+Yang bisa saya sampaikan hari ini
+
+1468
+01:00:34,200 --> 01:00:37,200
+Terima kasih atas kehadiran rekan-rekan semua
+
+1469
+01:00:37,200 --> 01:00:38,200
+Sampai jumpa lagi
+
+1470
+01:00:38,200 --> 01:00:41,200
+Di perkuliahan yang lainnya
+
+1471
+01:00:41,200 --> 01:00:42,200
+Assalamualaikum warahmatullahi wabarakatuh
+
+1472
+01:00:42,200 --> 01:00:46,200
+Terima kasih Pak
+
+1473
+01:00:46,200 --> 01:00:47,200
+Yaudah
+
+1474
+01:00:47,200 --> 01:00:48,200
+Sama-sama
