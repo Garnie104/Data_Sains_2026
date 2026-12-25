@@ -15,112 +15,136 @@ Disusun oleh:
 ---
 
 ## 1. Struktur Data
-Dataset *UK Road Safety Statistics* tahun 2025 terdiri dari tiga tabel utama berformat CSV dan satu file kamus data (*Data Guide* `.xlsx`). Seluruh 101.525 kejadian pada tabel *Collision* terhubung dengan tabel *Vehicle* dan *Casualty* melalui kunci penghubung `collision_index`. Setiap kejadian yang tercatat melibatkan minimal satu korban manusia, mulai dari luka ringan (*Slight*), luka serius (*Serious*), hingga meninggal dunia (*Fatal*).
+Dataset *UK Road Safety Statistics* tahun 2025 (Department for Transport, UK) terdiri dari tiga tabel relasional berformat CSV dan satu kamus kode resmi (*Data Guide* `.xlsx`). Seluruh **101.525 kejadian** pada tabel *Collision* terhubung tepat ke tabel *Vehicle* dan *Casualty* melalui kunci penghubung `collision_index` (verifikasi himpunan menunjukkan kecocokan 100%). Pada seluruh tabel, kode angka **`-1`** menandakan data kosong (*missing or out of range*).
 
-| Tabel | Baris | Kolom | Kunci Penghubung | Cakupan Data |
+Karena dataset berbentuk **tabel (tabular)**, teknik pengolahan citra seperti *Image Segmentation* tidak diterapkan. Dataset ini siap untuk pendekatan ***Supervised Learning*** (klasifikasi tingkat keparahan `collision_severity`: 1 = Fatal, 2 = Serious, 3 = Slight), serta tetap fleksibel untuk *Unsupervised Learning* (*clustering*) jika label target dilepaskan.
+
+| Tabel | Baris | Kolom | Kunci Relasi | Cakupan Informasi Utama |
 | :--- | :---: | :---: | :--- | :--- |
-| **Collision** | 101.525 | 44 | `collision_index` | Waktu, lokasi, batas kecepatan, cuaca, tingkat keparahan. |
-| **Vehicle** | 183.948 | 32 | `collision_index` | Jenis kendaraan, kapasitas mesin, profil pengemudi. |
-| **Casualty** | 127.883 | 23 | `collision_index` | Usia, jenis kelamin, tingkat luka korban. |
+| **Collision** | 101.525 | 44 | `collision_index` | Waktu, lokasi, batas kecepatan, cuaca, pencahayaan, tingkat keparahan. |
+| **Vehicle** | 183.948 | 32 | `collision_index, vehicle_reference` | Jenis kendaraan, kapasitas mesin (cc), usia pengemudi, usia kendaraan. |
+| **Casualty** | 127.883 | 23 | `collision_index, vehicle_reference, casualty_reference` | Usia, jenis kelamin, peran korban, tingkat keparahan luka tiap individu. |
 
-Pada dataset ini, nilai **`-1`** menandakan data kosong atau tidak tersedia. Karena dataset berbentuk data tabel (tabular), teknik pengolahan citra seperti *Image Segmentation* tidak diterapkan.
+### 1.1 Pemilihan Parameter dari Total 99 Kolom Asli dan Justifikasi Per Tabel
+Dari total **99 kolom asli** (`44 + 32 + 23`), hanya dipilih **15 parameter utama asli** (13 kolom *Collision* + 2 kolom agregasi *Vehicle*), yang pada tahap *Pre-processing* selanjutnya ditambah 1 kolom turunan `month` dari `date` sehingga membentuk **16 kolom** sebelum *One-Hot Encoding*.
 
-### 1.1 Pemilihan Parameter dari Total 99 Kolom Asli
-Dari total **99 kolom asli** yang tersebar di ketiga tabel (44 di *Collision*, 32 di *Vehicle*, dan 23 di *Casualty*), tidak semuanya perlu dipakai. Kita **hanya memilih 15 parameter utama** (13 kolom dari *Collision* ditambah 2 kolom ringkasan dari *Vehicle*, plus kolom turunan `month` dari `date`).
+![Gambar 1](output_grafik/0_struktur_seleksi_fitur.png)
 
-| Sumber Tabel | Parameter yang Dipakai | Alasan Pemakaian |
+| Sumber Tabel | Parameter Terpilih | Justifikasi Pemilihan & Peran Analisis |
 | :--- | :--- | :--- |
-| **Collision** (13 kolom) | `collision_index` | Kunci penghubung utama untuk menggabungkan tabel. |
-| **Collision** | `date`, `day_of_week`, `hour` (dari `time`) | Mengetahui pola hari, jam sibuk, dan bulan kejadian. |
-| **Collision** | `collision_severity` | Mengukur tingkat keparahan kecelakaan (Fatal, Serious, Slight). |
-| **Collision** | `number_of_vehicles`, `number_of_casualties` | Mengukur skala besarnya tabrakan dan jumlah korban. |
-| **Collision** | `road_type`, `speed_limit`, `urban_or_rural_area` | Menggambarkan karakter fisik jalan, batas kecepatan, dan lokasi kota/desa. |
-| **Collision** | `light_conditions`, `weather_conditions`, `road_surface_conditions` | Faktor lingkungan, cahaya, cuaca, dan kondisi permukaan jalan. |
-| **Vehicle** (2 kolom) | `age_of_driver` → `avg_driver_age`, `engine_capacity_cc` → `avg_engine_cc` | Mengukur rata-rata usia pengemudi dan kapasitas mesin kendaraan per kejadian. |
+| **Collision** (1) | `collision_index` | Kunci penghubung unik (1 baris = 1 kejadian) pencegah duplikasi. |
+| **Collision** (3) | `date`, `day_of_week`, `hour` (dari `time`) | Menangkap pola musiman (`month`), hari sibuk, dan jam puncak kejadian. |
+| **Collision** (1) | `collision_severity` | Variabel target ordinal (`1 = Fatal`, `2 = Serious`, `3 = Slight`). |
+| **Collision** (2) | `number_of_vehicles`, `number_of_casualties` | Mengukur skala keparahan tabrakan dan total kendaraan/korban. |
+| **Collision** (3) | `road_type`, `speed_limit`, `urban_or_rural_area` | Karakter fisik jalan, batas kecepatan resmi (mph), dan lokasi kota/desa. |
+| **Collision** (3) | `light_conditions`, `weather_conditions`, `road_surface_conditions` | Faktor lingkungan eksternal (cahaya, cuaca, dan kondisi permukaan jalan). |
+| **Vehicle** (2) | `avg_driver_age`, `avg_engine_cc` | Rata-rata usia pengemudi dan kapasitas mesin per kejadian lewat `groupby`. |
 
-**Alasan ~84 kolom lainnya dihilangkan:**
-1. **Terlalu banyak data kosong (`-1`) atau kolom lama (`*_historic`):** Misalnya `local_authority_district` dan `age_of_vehicle` (seluruh datanya berisi `-1`), serta kolom `*_historic` dan `special_conditions_at_site` (~86%–88% kosong).
-2. **Redundan dan rawan kebocoran data:** Misalnya `enhanced_severity_collision` (13,47% kosong dan isinya mengulang `collision_severity`) serta `age_band_of_driver` (sudah diwakili `age_of_driver`).
-3. **Terlalu spesifik atau hanya label kode wilayah:** Seperti `collision_ref_no`, ribuan kode wilayah kecil (`lsoa`), dan merek kendaraan (`generic_make_model` yang punya 777 variasi).
-
-Tabel *Casualty* berisi rincian profil tiap individu korban (peran korban sebagai pengemudi/penumpang/pejalan kaki, usia, jenis kelamin, tingkat luka per orang, hingga posisi di kendaraan/trotoar). Pada proyek ini, tabel *Casualty* **tetap digunakan** pada tahap Struktur Data (verifikasi 127.883 baris & 100% kecocokan `collision_index`) dan tahap EDA *Outlier* (fitur `age_of_casualty` pada Tabel 3), namun **tidak digabungkan ke dataset akhir *Pre-processing***. Fokus utama analisis adalah per satu kejadian kecelakaan (101.525 baris); jika Tabel *Casualty* digabung langsung dengan baris individu korban, satu kecelakaan berkorban banyak akan terhitung berulang kali, sedangkan total korban dan tingkat keparahannya sudah terwakili oleh `number_of_casualties` dan `collision_severity` di tabel *Collision*.
+**Justifikasi pembuangan ~84 kolom lainnya:**
+1. **Tabel *Collision* (31 kolom dibuang):** Dibuang karena kosong masif kode `-1` (`local_authority_district` 100,00%, `junction_detail_historic` 86,55%, `special_conditions_at_site` 86,54%, `junction_control` 43,82%), rawan *target leakage* (`enhanced_severity_collision` 13,47% kosong & mengulang target, `collision_adjusted_severity_*`), atau seragam/terlalu granular (`collision_year` 2025 semua, `collision_ref_no`, `lsoa`).
+2. **Tabel *Vehicle* (30 kolom dibuang):** `age_of_vehicle` bernilai 100,00% `-1` pada 2025; `age_band_of_driver` redundan; `generic_make_model` memiliki 777 variasi merek. Karena **69,62% kecelakaan (70.684 kasus)** melibatkan $\ge 2$ kendaraan, kolom kategorikal kendaraan tidak dapat dirata-ratakan langsung.
+3. **Tabel *Casualty* (23 kolom dipisahkan):** Tetap dipakai di tahap Struktur Data dan EDA Outlier (`age_of_casualty`), namun tidak digabung ke tabel akhir agar satu baris tetap mewakili satu kejadian kecelakaan tanpa duplikasi berulang kali.
 
 ---
 
 ## 2. Exploratory Data Analysis (EDA)
 
-### 2.1 Distribusi Keparahan, Pola Waktu, dan Kondisi Jalan
-Dari 101.525 kecelakaan selama tahun 2025, mayoritas adalah kecelakaan ringan sebanyak **74.881 kasus (73,76%)**, serius **25.191 kasus (24,81%)**, dan fatal **1.453 kasus (1,43%)**. Rata-rata tiap kecelakaan melibatkan 1,81 kendaraan dan 1,26 korban. Sebanyak **66,14%** kejadian (67.148 kasus) terjadi di area perkotaan dan **48,93%** (49.673 kasus) berada di jalan dengan batas kecepatan 30 mph. Berdasarkan waktu, kecelakaan memuncak pada hari **Jumat (16.811 kasus)** dan pukul **17:00 (8.877 kasus)** saat jam pulang kerja, serta paling rendah pada hari **Minggu (11.197 kasus)** dan pukul **04:00 pagi (634 kasus)**.
+### 2.1 Distribusi Keparahan, Pola Waktu, Wilayah, dan Batas Kecepatan
+Dari 101.525 kecelakaan, terlihat *class imbalance* pada target: **74.881 kasus ringan (73,76%)**, **25.191 serius (24,81%)**, dan **1.453 fatal (1,43%)**, dengan rata-rata **1,81 kendaraan** dan **1,26 korban** per kejadian. Frekuensi kejadian memuncak pada hari **Jumat (16.811 kasus)** dan paling rendah pada **Minggu (11.197 kasus)**. Berdasarkan jam, terdapat lonjakan pagi pukul **08:00 (6.716)**, puncak sore pukul **17:00 (8.877)**, dan titik terendah pukul **04:00 pagi (634)**. Sebanyak **66,14% (67.148)** kejadian berada di area perkotaan dan **48,93% (49.673)** pada batas kecepatan **30 mph** (~48 km/jam).
 
-![Gambar 1](output_grafik/1_eda_distribusi_keparahan_hari.png)
-![Gambar 2](output_grafik/2_eda_tren_jam.png)
+![Gambar 2](output_grafik/1_eda_distribusi_keparahan_hari.png)
+![Gambar 3](output_grafik/2_eda_tren_jam.png)
+![Gambar 4](output_grafik/2b_eda_wilayah_kecepatan.png)
 
-### 2.2 Deteksi Outlier (Metode IQR dan Boxplot)
-Deteksi *outlier* dilakukan pada 6 fitur numerik utama menggunakan metode *Interquartile Range* (IQR) dan *Boxplot* dengan mengecualikan kode `-1`.
+### 2.2 Deteksi Outlier Multi-Metode (IQR, Z-Score, dan Persentil ke-99)
+Sesuai masukan evaluasi, deteksi *outlier* tidak hanya mengandalkan Boxplot & IQR, tetapi dibandingkan dengan **Z-Score (`|z| > 3`)**, **Modified Z-Score (MAD > 3,5)**, dan **Persentil ke-99 (`> P99`)** setelah mengecualikan kode `-1`.
 
-| Fitur Numerik | Q1 | Q3 | Batas Atas | Jumlah Outlier | Persentase | Maksimum |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `number_of_vehicles` | 1,0 | 2,0 | 3,5 | 1.939 | 1,91% | 17 kendaraan |
-| `number_of_casualties` | 1,0 | 1,0 | 1,0 | 18.208 | 17,93% | 142 korban |
-| `speed_limit` | 30,0 | 40,0 | 55,0 | 18.309 | 18,03% | 70 mph |
-| `age_of_driver` | 28,0 | 54,0 | 93,0 | 65 | 0,04% | 105 tahun |
-| `engine_capacity_cc` | 1.200 | 1.984 | 3.160 | 6.146 | 4,42% | 48.000 cc |
-| `age_of_casualty` | 23,0 | 53,0 | 98,0 | 7 | 0,01% | 105 tahun |
+| Fitur Numerik | Q1 – Q3 | Batas IQR | IQR Outlier | Z-Score (`|z|>3`) | MAD (`>3,5`) | `> P99` | Maks |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `number_of_vehicles` | 1,0 – 2,0 | 3,5 | 1.939 (1,91%) | 1.939 (1,91%) | N/A (MAD=0) | 608 (0,60%) | 17 |
+| `number_of_casualties` | 1,0 – 1,0 | 1,0 | 18.208 (17,93%) | 1.781 (1,75%) | N/A (MAD=0) | 603 (0,59%) | 142 |
+| `speed_limit` | 30,0 – 40,0 | 55,0 | 18.309 (18,03%) | 0 (0,00%) | 0 (0,00%) | 0 (0,00%) | 70 |
+| `age_of_driver` | 28,0 – 54,0 | 93,0 | 65 (0,04%) | 65 (0,04%) | 0 (0,00%) | 1.262 (0,81%) | 105 |
+| `engine_capacity_cc` | 1.200 – 1.984 | 3.160 | 6.146 (4,42%) | 3.432 (2,47%) | 5.635 (4,05%) | 1.275 (0,92%) | 48.000 |
+| `age_of_casualty` | 23,0 – 53,0 | 98,0 | 7 (0,01%) | 12 (0,01%) | 0 (0,00%) | 1.106 (0,88%) | 105 |
 
-Seluruh *outlier* tersebut **tetap dipertahankan (tidak dihapus)** karena merupakan kejadian nyata di lapangan seperti tabrakan beruntun 17 kendaraan, kecelakaan bus dengan 142 korban, truk bermesin besar, dan jalan tol berbatas 70 mph, bukan kesalahan input. Selain itu, pada `number_of_casualties`, nilai Q1 dan Q3 sama-sama 1 sehingga setiap kecelakaan dengan korban 2 orang atau lebih langsung terhitung sebagai outlier oleh rumus IQR. Jika dibuang, hampir 18% kasus kecelakaan nyata akan hilang.
+Seluruh *outlier* **tetap dipertahankan** karena merupakan kejadian nyata (tabrakan beruntun 17 kendaraan, bus 142 korban, truk 48.000 cc, jalan tol 70 mph). Pada `number_of_casualties`, 82,07% data bernilai 1 korban sehingga `Q1 = Q3 = 1` membuat IQR terlalu ketat (17,93%), sedangkan Z-Score lebih selektif (1,75%). Visualisasi divariasikan memakai grafik skala logaritmik dan *Violin + Boxplot*.
 
-![Gambar 3](output_grafik/3_eda_boxplot_outlier.png)
+![Gambar 5](output_grafik/3_eda_outlier_multimetode.png)
 
-### 2.3 Analisis Korelasi dan Fitur yang Digunakan
-Tidak semua kolom dimasukkan ke dalam korelasi. Kolom identitas (`collision_index`), tanggal/teks, serta fitur kategorikal nominal murni seperti `road_type` (karena kode angka 1, 2, 3, 6-nya sekadar nama jenis jalan, bukan urutan besar-kecil) dikeluarkan. Sebelas fitur numerik dan ordinal bermakna yang dimasukkan adalah `collision_severity`, `number_of_vehicles`, `number_of_casualties`, `speed_limit`, `urban_or_rural_area`, `light_conditions`, `weather_conditions`, `road_surface_conditions`, `hour`, `avg_driver_age`, dan `avg_engine_cc`.
+### 2.3 Analisis Korelasi (Heatmap Tersorot) dan *Feature Importance*
+Matriks korelasi Pearson menghitung **11 fitur numerik dan ordinal bermakna** (mengeluarkan ID, tanggal, konstan, dan `road_type` nominal). Empat hubungan utama yang disorot berbingkai tebal pada *heatmap*: (1) `speed_limit` vs `urban_or_rural_area` (**+0,67**), (2) `weather_conditions` vs `road_surface_conditions` (**+0,43**), (3) `light_conditions` vs `hour` (**+0,21**), dan korelasi negatif terbesar `light_conditions` vs `avg_driver_age` (**-0,15**).
 
-![Gambar 4](output_grafik/4_eda_heatmap_korelasi.png)
+![Gambar 6](output_grafik/4_eda_heatmap_korelasi.png)
 
-Tiga hubungan terkuat pada matriks korelasi adalah: (1) `speed_limit` vs `urban_or_rural_area` (**+0,67**), menandakan jalan luar kota/pedesaan memiliki batas kecepatan lebih tinggi dibanding dalam kota; (2) `weather_conditions` vs `road_surface_conditions` (**+0,43**), menandakan cuaca buruk langsung membuat jalan menjadi basah atau licin; dan (3) `light_conditions` vs `hour` (**+0,21**), mencerminkan kaitan antara jam kejadian dengan tingkat pencahayaan siang/malam.
+Karena korelasi linier tunggal ke target `collision_severity` kecil ($\le 0,09$) dan `road_type` tidak masuk *heatmap*, ditambahkan pemeringkatan ***Feature Importance*** dengan `ExtraTreesClassifier` pada `df_prep` (khusus mengukur peringkat relevansi fitur sesuai `Week 5` hal. 31; dijalankan pada `df_prep` sebelum *One-Hot Encoding* agar tiap fitur utuh seperti `road_type` dapat dibandingkan secara setara 1 fitur = 1 skor):
+
+| Peringkat | Nama Fitur | Skor Importance | Kontribusi (%) |
+| :---: | :--- | :---: | :---: |
+| 1 | `road_type` | 0,1176 | 11,76% |
+| 2 | `speed_limit` | 0,1129 | 11,29% |
+| 3 | `number_of_vehicles` | 0,1023 | 10,23% |
+| 4 | `number_of_casualties` | 0,0921 | 9,21% |
+| 5 | `avg_driver_age` | 0,0858 | 8,58% |
+| 6 – 13 | `urban_or_rural_area` (8,35%), `avg_engine_cc` (7,36%), `hour` (6,56%), `weather_conditions` (6,14%), `light_conditions` (5,60%), `road_surface_conditions` (5,24%), `day_of_week` (4,90%), `month` (4,76%) | 0,4892 | 48,92% |
+
+![Gambar 7](output_grafik/5_eda_feature_importance.png)
 
 ---
 
 ## 3. Data Pre-processing
 
 ### 3.1 Seleksi dan Penggabungan Data
-Karena satu kecelakaan di tabel *Collision* dapat melibatkan lebih dari satu kendaraan di tabel *Vehicle*, maka data `age_of_driver` dan `engine_capacity_cc` pada tabel *Vehicle* diringkas terlebih dahulu dengan menghitung rata-ratanya per `collision_index` (`groupby`). Hasil ringkasan tersebut digabungkan ke 13 kolom pilihan dari tabel *Collision* sehingga menghasilkan ukuran awal **101.525 baris × 16 kolom** (termasuk kolom tambahan `month` dari `date`).
+Tabel *Vehicle* diringkas per `collision_index` lewat `groupby` (mengecualikan `-1` dan mesin `<= 0`). Contoh pada baris `#0` (`202517H102225`, 3 kendaraan usia `[80, 75, -1]` dan cc `[1461, 1598, 1968]`): `-1` diabaikan sehingga diperoleh `avg_driver_age = 77,5` tahun dan `avg_engine_cc = 1.675,67` cc. Gabungan 13 kolom *Collision* + 2 kolom agregasi *Vehicle* menghasilkan 15 parameter utama; pada tahap validasi berikutnya kolom `avg_vehicle_age` (100% kosong) dihapus dan kolom turunan `month` ditambahkan dari `date`, sehingga dimensi `df_prep` menjadi tepat **101.525 baris × 16 kolom**.
 
-### 3.2 Pembersihan dan Validasi Data
-1. **Cek duplikasi:** Ditemukan **0 baris ganda** pada kunci `collision_index`.
-2. **Konversi kode `-1`:** Seluruh nilai `-1` diubah menjadi `NaN` agar tidak terbaca sebagai angka minus.
-3. **Validasi rentang nilai:** Memastikan `speed_limit` berada pada rentang 1–70 mph, `avg_driver_age` pada rentang 10–105 tahun, dan `urban_or_rural_area` hanya bernilai 1 (*Urban*) atau 2 (*Rural*) sehingga 4 baris berkode 3 (*Unallocated*) ikut dibersihkan menjadi `NaN`.
-4. **Penghapusan kolom kosong 100%:** Kolom `age_of_vehicle` yang sempat diperiksa dari tabel *Vehicle* ternyata **100% bernilai `-1`** pada data tahun 2025, sehingga kolom tersebut dihapus.
+### 3.2 Pemetaan Detail Data Kosong (`-1` / `NaN`), Pembersihan, dan Validasi
+Sebanyak **64 dari 99 kolom mentah** mengandung kode `-1` (`Collision`: 24, `Vehicle`: 27, `Casualty`: 13):
 
-### 3.3 Imputasi *Missing Values*
-Untuk mengisi data yang kosong setelah proses validasi, digunakan **Median** pada fitur numerik (karena tahan terhadap *outlier*) dan **Modus** (nilai terbanyak) pada fitur kategorikal:
+| Tabel Asal | Nama Kolom | Jumlah Kosong | Persentase | Tindak Lanjut & Justifikasi |
+| :--- | :--- | :---: | :---: | :--- |
+| Collision | `local_authority_district` | 101.525 | 100,00% | Dibuang (seluruh data 2025 `-1`). |
+| Vehicle | `age_of_vehicle` | 183.948 | 100,00% | Dihapus otomatis (100% kosong). |
+| Vehicle | `vehicle_manoeuvre_historic`, `journey_purpose_historic` | 161.547 / 161.056 | 87,82% / 87,56% | Dibuang (kolom historis). |
+| Collision | `junction_detail_historic`, `special_conditions_at_site` | 87.871 / 87.858 | 86,55% / 86,54% | Dibuang (>86% kosong). |
+| Collision | `junction_control` | 44.487 | 43,82% | Dibuang. |
+| Vehicle | `lsoa_of_driver` | 47.012 | 25,56% | Dibuang (kode wilayah ribuan kategori). |
+| Vehicle | `engine_capacity_cc` | 44.869 | 24,39% | Agregasi -> `avg_engine_cc` (13,46%) -> Median. |
+| Collision | `enhanced_severity_collision` | 13.679 | 13,47% | Dibuang (*target leakage*). |
+| Vehicle | `age_of_driver` | 28.262 | 15,36% | Agregasi -> `avg_driver_age` (6,00%) -> Median. |
 
-| Fitur dengan Nilai Kosong | Jumlah Kosong | Persentase | Metode & Nilai Pengisi |
+Tahap *Cleaning & Validation* memverifikasi **0 duplikat** `collision_index`, mengonversi `-1 → NaN`, memvalidasi rentang (`speed_limit` 1–70 mph, `avg_driver_age` 10–105 th, 4 baris `Unallocated` kode 3 diubah ke `NaN`), mengekstrak `month`, serta menghapus `avg_vehicle_age` (100% kosong).
+
+### 3.3 Imputasi *Missing Values* dan Perbandingan Sebelum vs Sesudah
+
+| Fitur pada `df_prep` | Tipe | Kosong Sebelum | Kosong Sesudah | Metode & Nilai Pengisi | Justifikasi |
+| :--- | :---: | :---: | :---: | :--- | :--- |
+| `avg_engine_cc` | Numerik | 13.670 (13,46%) | 0 (0,00%) | Median = `1.560,0 cc` | Tahan outlier truk 48.000 cc. |
+| `avg_driver_age` | Numerik | 6.087 (6,00%) | 0 (0,00%) | Median = `40,0 tahun` | Tahan sebaran miring. |
+| `road_surface_conditions` | Kategori | 634 (0,62%) | 0 (0,00%) | Modus = Kode `1` (`Dry`) | Mayoritas jalan kering. |
+| `light_conditions` | Kategori | 16 (0,02%) | 0 (0,00%) | Modus = Kode `1` (`Daylight`) | Mayoritas kondisi terang. |
+| `urban_or_rural_area` | Kategori | 4 (< 0,01%) | 0 (0,00%) | Modus = Kode `1` (`Urban`) | Mengisi 4 baris *Unallocated*. |
+
+![Gambar 8](output_grafik/6_prep_missing_values_detail.png)
+
+### 3.4 *One-Hot Encoding* dan Visualisasi Perubahan Dataset
+Sebelum *One-Hot Encoding*, `df_prep` memiliki **16 kolom** yang terdiri dari **11 kolom tetap (tidak di-OHE)** (`collision_index`, fitur waktu berurutan/siklikal `date`, `month`, `day_of_week`, `hour`, target ordinal `collision_severity`, serta 5 fitur numerik `number_of_vehicles`, `number_of_casualties`, `speed_limit`, `avg_driver_age`, `avg_engine_cc`) dan **5 fitur nominal yang di-OHE** (`road_type`, `weather_conditions`, `light_conditions`, `road_surface_conditions`, `urban_or_rural_area`). Kelima fitur nominal tersebut dipecah dengan `OneHotEncoder` menjadi **28 kolom biner (0 / 1)**, sehingga dimensi akhir menjadi **101.525 baris × 39 kolom** (**11 tetap + 28 biner = 39**, atau `16 − 5 + 28 = 39`, dengan `0` duplikat dan `0` *missing*).
+
+| Fitur Awal (Nominal) | Kategori | Kolom Biner Baru | Contoh Nama Kolom Biner (`0 / 1`) |
 | :--- | :---: | :---: | :--- |
-| `avg_engine_cc` (Numerik) | 13.670 | 13,46% | Median = `1.560 cc` |
-| `avg_driver_age` (Numerik) | 6.087 | 6,00% | Median = `40 tahun` |
-| `road_surface_conditions` (Kategori) | 634 | 0,62% | Modus = Kode `1` (Kering) |
-| `light_conditions` (Kategori) | 16 | 0,02% | Modus = Kode `1` (Terang) |
-| `urban_or_rural_area` (Kategori) | 4 | < 0,01% | Modus = Kode `1` (Perkotaan) |
+| `road_type` | 6 | 6 | `road_type_DualCarriageway`, `road_type_SingleCarriageway`, dll. |
+| `weather_conditions` | 9 | 9 | `weather_conditions_Fine_NoHighWinds`, `weather_conditions_Raining_HighWinds`, dll. |
+| `light_conditions` | 5 | 5 | `light_conditions_Light_1`, `Light_4`, `Light_5`, `Light_6`, `Light_7` |
+| `road_surface_conditions` | 6 | 6 | `road_surface_conditions_Dry`, `road_surface_conditions_WetOrDamp`, dll. |
+| `urban_or_rural_area` | 2 | 2 | `urban_or_rural_area_Urban`, `urban_or_rural_area_Rural` |
+| **Total Perubahan** | **5 Fitur** | **28 Kolom Biner** | **Dimensi akhir: 101.525 × 39 kolom** |
 
-Setelah tahap ini selesai, total *missing values* pada seluruh dataset menjadi **0**.
-
-### 3.4 *One-Hot Encoding*
-Teknik *One-Hot Encoding* diterapkan menggunakan `OneHotEncoder` pada lima fitur kategorikal nominal agar kode kategori tidak disalahartikan sebagai angka urutan bertingkat. Sebagai contoh, baris dengan `urban_or_rural_area = Urban` dipecah menjadi dua kolom biner: `Urban = 1` dan `Rural = 0`. Sementara itu, `collision_severity` (1 = Fatal, 2 = Serious, 3 = Slight) **tidak** di-*One-Hot Encoding* karena bertipe ordinal sekaligus menjadi variabel target. Dimensi dataset akhir berubah dari **101.525 × 16** menjadi **101.525 baris × 39 kolom** (16 − 5 kolom asli + 28 kolom biner):
-
-| Fitur Awal (Nominal) | Jumlah Kategori | Contoh Kolom Biner Baru (Nilai 0 / 1) |
-| :--- | :---: | :--- |
-| `road_type` | 6 | `road_type_Roundabout`, `road_type_SingleCarriageway`, dll. |
-| `weather_conditions` | 9 | `weather_conditions_Fine_NoHighWinds`, `weather_conditions_Raining_NoHighWinds`, dll. |
-| `light_conditions` | 5 | `light_conditions_Light_1`, `Light_4`, `Light_5`, `Light_6`, `Light_7` |
-| `road_surface_conditions` | 6 | `road_surface_conditions_Dry`, `road_surface_conditions_WetOrDamp`, dll. |
-| `urban_or_rural_area` | 2 | `urban_or_rural_area_Urban`, `urban_or_rural_area_Rural` |
-| **Total Kolom Baru** | **28** | **Menggantikan 5 fitur nominal awal menjadi 28 kolom biner (0 / 1)** |
+![Gambar 9](output_grafik/7_prep_onehot_encoding_visual.png)
 
 ---
 
 ## 4. Kesimpulan
-Dari total 99 kolom asli pada Dataset *UK Road Safety 2025* (101.525 kejadian), dipilih 15 parameter utama yang paling bersih dan relevan, kemudian dieksplorasi melalui EDA (distribusi, *outlier* IQR, dan korelasi 11 fitur) serta diolah melalui *merging*, pembersihan kode `-1`, validasi, penghapusan `age_of_vehicle`, imputasi median/modus, hingga *One-Hot Encoding*. Dataset akhir berukuran **101.525 baris × 39 kolom** sudah bersih sempurna (0 duplikasi, 0 nilai kosong) dan siap digunakan.
+Dari total **99 kolom asli** Dataset *UK Road Safety 2025* (101.525 kejadian), dipilih **15 parameter utama** (plus `month`) yang teruji melalui EDA mendalam, deteksi *outlier* multi-metode, *heatmap* korelasi tersorot (`+0,67`, `+0,43`, `+0,21`, `-0,15`), dan *Feature Importance* (`road_type` 11,76%, `speed_limit` 11,29%). Tahap *pre-processing* memetakan 64 kolom berkode `-1`, menghapus `avg_vehicle_age`, memvalidasi 4 baris *Unallocated*, mengimputasi Median/Modus hingga **0 *missing values***, serta menerapkan *One-Hot Encoding* menghasilkan dataset final **101.525 baris × 39 kolom** yang bersih dan siap untuk pemodelan UAS.
 
 ## Referensi
 1. Department for Transport (DfT). (2025). *Road Safety Open Dataset 2025: Collision, Vehicle, Casualty, and Data Guide*. United Kingdom.
-2. Nasution, S. M. & Tim Pengajar Data Sains. (2026). *Materi Kuliah Data Sains dan Analisis: Week 3–6 & Modul LMS Pertemuan 01, 04–07, 09*.
+2. Nasution, S. M. & Tim Pengajar Data Sains. (2026). *Materi Kuliah Data Sains dan Analisis: Week 3–6 (SMC) & Modul LMS Pertemuan 01, 04–07, 09*. Telkom University.
