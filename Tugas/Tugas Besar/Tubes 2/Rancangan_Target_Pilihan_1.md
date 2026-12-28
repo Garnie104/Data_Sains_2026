@@ -10,7 +10,7 @@
 | **Dataset Utama** | *UK Road Safety Statistics (STATS19) 2025* — `101.525` kejadian, `183.948` kendaraan, `127.883` korban (`99` kolom mentah) |
 | **Basis Tubes 1 (Terkunci)** | [Tugas_Besar_Data_Sains.ipynb](file:///c:/Users/daffa/Documents/semester%207/Data%20Sains%20Kecelakaan/Tugas/Tugas%20Besar/Hasil%20jadi/Tugas_Besar_Data_Sains.ipynb) & [Laporan_Ringkas_Tugas_Besar_Data_Sains.md](file:///c:/Users/daffa/Documents/semester%207/Data%20Sains%20Kecelakaan/Tugas/Tugas%20Besar/Hasil%20jadi/Laporan_Ringkas_Tugas_Besar_Data_Sains.md) (`101.525 × 39` kolom) |
 | **Acuan Materi Dosen** | [Kuliah Klasifikasi ML](file:///c:/Users/daffa/Documents/semester%207/Data%20Sains%20Kecelakaan/no%20sensor-transkrip_kuliah_machine_learning_klasifikasi.md), [Kuliah 3 Desember](file:///c:/Users/daffa/Documents/semester%207/Data%20Sains%20Kecelakaan/Materi%20dari%20pak%20Surya/no_sensor_analisis_dan_transkrip_data_sains_3_desember.md), [Transkrip Pertemuan 14](file:///c:/Users/daffa/Documents/semester%207/Data%20Sains%20Kecelakaan/Materi%20dari%20pak%20Surya/transkrip_pertemuan_terakhir.md), & [PPT `Week 11 - SMC` (48 slide)](file:///c:/Users/daffa/Documents/semester%207/Data%20Sains%20Kecelakaan/Materi%20dari%20pak%20Surya/Week%2011%20-%20SMC%20(PPT%20Pertemuan%2014%20-%20Evaluasi%20Model).pdf) |
-| **Status Dokumen** | **Perencanaan Terkunci (Tahap 0)** — Belum ada kode ML yang dibuat/dijalankan |
+| **Status Dokumen** | **Disetujui (Tahap Eksekusi Notebook & Web App)** — Dilengkapi modul *Two-Stage Clustering Hotspot + Klasifikasi* sesuai rubrik CLO2 |
 
 ---
 
@@ -43,7 +43,7 @@ Membangun **aplikasi web interaktif berbasis peta dan cuaca *real-time*** (*Road
 
 ### 2.2 Tujuan Teknis Data Sains (Selaras Arahan Pak Surya)
 1. Melakukan *feature engineering* bertahap yang bebas *data leakage* dan tetap mempertahankan struktur `1 baris = 1 kejadian` (`101.525` baris).
-2. Membandingkan **multi-keluarga algoritma klasifikasi** (mencakup seluruh 5 algoritma inti kuliah + model *gradient boosting* modern + *soft-voting ensemble*) menggunakan **`Stratified 5-Fold Cross-Validation`** yang adil.
+2. Membandingkan **multi-keluarga algoritma klasifikasi** (mencakup seluruh 5 algoritma inti kuliah + model *gradient boosting* modern + *soft-voting ensemble*) menggunakan **`Stratified 5-Fold Cross-Validation`** yang adil, serta membangun modul **Pengelompokan (*Clustering Hotspot*)** menggunakan **`K-Means` (Elbow Method)** dan **`DBSCAN` (*haversine*)** yang dievaluasi terpisah dengan **`Silhouette Coefficient`** (**Slide 40–45 `Week 11 - SMC`**) sesuai arsitektur *two-stage* pada literatur keselamatan jalan UK dan rubrik CLO2 (*klasifikasi, prediksi, dan pengelompokan*).
 3. Menangani *class imbalance* secara terukur dan memilih **metrik evaluasi yang sah** sesuai *business understanding* (**Slide 25 `Week 11 - SMC`**): **`Macro F2-Score`**, **`Recall Fatal & Serious`**, dan **`PR-AUC`** (di samping `Macro F1`, `ROC-AUC OvR`, `MCC`, `Accuracy`, dan `Confusion Matrix 3×3`).
 4. Melakukan **Ablation Study** menyeluruh (**Slide 48 `Week 11 - SMC`**) untuk membuktikan secara kuantitatif dampak penambahan fitur, seleksi Top-$K$ fitur, penanganan *imbalance*, kombinasi *ensemble*, serta perbandingan fitur pra-berkendara vs. pasca-kejadian.
 5. Men-**deploy tepat 1 pipeline model terbaik** (`.joblib`) ke dalam Web App interaktif **Streamlit** yang cepat (`< 30 ms` inferensi), kreatif, dan memiliki **mode cadangan *offline*** agar aman saat demo presentasi.
@@ -78,8 +78,8 @@ flowchart LR
    - **Mode Titik Lokasi:** Klik sembarang titik di peta UK $\to$ `BallTree` mencari karakteristik jalan terdekat dari dataset 2025 $\to$ **Open-Meteo API** (gratis, tanpa API key) menarik cuaca, curah hujan, angin, dan kondisi siang/malam Inggris *real-time* detik itu juga $\to$ user memilih kendaraan, usia, dan kapasitas mesin $\to$ muncul 4 output prediksi + *What-If*.
    - **Mode Rute (Kota A → Kota B):** User memilih 2 kota di UK $\to$ **OSRM API** (gratis) menghasilkan jalur rute, memecahnya ke beberapa segmen, memberi warna **Hijau / Kuning / Merah** sesuai skor risiko KSI, lalu menyorot segmen paling rawan di sepanjang perjalanan.
    - **Cadangan Offline Otomatis:** Tombol saklar *Live API vs. Mode Offline* berisi cache cuaca & **5 rute populer UK siap pakai** agar demo presentasi tetap berjalan mulus walaupun koneksi internet terputus.
-2. **Tab 2 — *UK 2025 Blackspot Explorer***
-   - Peta interaktif sebaran kecelakaan *Fatal* & *Serious* tahun 2025 berbasis `latitude` & `longitude`, lengkap dengan peta kepadatan (*heatmap/cluster*), filter hari, jam sibuk, cuaca, dan jenis kendaraan.
+2. **Tab 2 — *UK 2025 Blackspot Explorer* (Modul *Clustering Hotspot*):**
+   - Peta interaktif zona rawan (*hotspot*) kecelakaan *Fatal* & *Serious* (KSI) tahun 2025 hasil **DBSCAN (*haversine*) & K-Means (Elbow Method)** beserta nilai **`Silhouette Coefficient`**, tabel Top 10 zona *hotspot* terpadat, dan filter hari, jam sibuk, cuaca, serta jenis kendaraan. Hasil klaster *hotspot* ini juga terhubung langsung ke Tab 1 untuk menandai apakah titik/rute yang dipilih berada di dalam zona rawan.
 3. **Tab 3 — *Batch Prediction & Live Model Audit***
    - Fitur unggah file CSV untuk memprediksi banyak skenario perjalanan sekaligus (**atau** putar simulasi aliran sampel dari *test set* 2025 yang belum pernah dilihat model) + ringkasan metrik performa model (*Confusion Matrix, PR-AUC, ROC-AUC, $F_2$-Score*).
 
@@ -147,7 +147,7 @@ Oleh karena itu, dipilih **8 kandidat lintas 6 paradigma berbeda** — mencakup 
 | 5 | **Gaussian Naive Bayes** | *Probabilistic (Bayes MAP)* | Kuliah Pak Surya; Passarella et al. (2026) | Model inti kuliah; uji dampak korelasi fitur (`+0,67`, `+0,43`) | Disarankan | `priors` / SMOTE |
 | 6 | **SVM (`LinearSVC` + `CalibratedClassifierCV`)** | *Maximum-Margin Hyperplane* | Kuliah Pak Surya; Passarella et al. (2026) | Model inti kuliah; pemisah linier terkalibrasi cepat | **Ya (Wajib)** | `class_weight='balanced'` |
 | 7 | **`HistGradientBoostingClassifier`** | *Histogram Gradient Boosting (setara LightGBM)* | Ke et al. (2017); Grinsztajn et al. (2022); Dong et al. (2022) | Kandidat utama *state-of-the-art* tabular `100k+` baris | Tidak | `class_weight='balanced'` |
-| 8 | **`VotingClassifier` (*Soft-Voting*)** | *Heterogeneous Multi-Model Ensemble* | **Slide 48 Pak Surya**; Literatur *Ensemble KSI* (2024–2026) | Uji *ablation* apakah gabungan model terbaik melampaui model tunggal | Mengikuti sub-model | Mengikuti sub-model |
+| 8 | **`VotingClassifier` (*Soft-Voting*)** | *Heterogeneous Multi-Model Ensemble* | **Slide 48 Pak Surya**; Dong et al. (2022); Passarella et al. (2026) | Uji *ablation* apakah gabungan model terbaik melampaui model tunggal | Mengikuti sub-model | Mengikuti sub-model |
 
 ### 6.3 Justifikasi Detail Setiap Model (Teori, Bentuk Dataset, Tujuan, & Literatur)
 
@@ -188,7 +188,7 @@ Oleh karena itu, dipilih **8 kandidat lintas 6 paradigma berbeda** — mencakup 
 #### 8. `VotingClassifier` (*Soft-Voting Multi-Model Ensemble*)
 - **Dasar Teori:** Menggabungkan distribusi probabilitas terkalibrasi dari beberapa model berbeda (*mis. HistGradientBoosting + Random Forest + Calibrated LinearSVC*) sehingga kesalahan sistematis satu algoritma saling dikoreksi oleh paradigma algoritma lainnya.
 - **Kesesuaian Dataset & Tujuan:** **Menjawab langsung materi Slide 48 Pak Surya (*Ablation Study* — penyesuaian jumlah model *ensemble*, terinspirasi riset *traffic prediction* beliau)**. Di notebook akan diuji kombinasi 2, 3, hingga 4 model terbaik untuk melihat apakah *soft-voting ensemble* benar-benar melampaui model tunggal terbaik pada metrik **`Macro F2-Score`** dan **`PR-AUC`**, sekaligus mempertimbangkan *trade-off* ukuran file model dan kecepatan inferensi sebelum *deployment*.
-- **Rujukan:** **Slide 48 `Week 11 - SMC`** (Pak Surya); Literatur *Soft-Voting KSI Ensemble* (2024–2026).
+- **Rujukan:** **Slide 48 `Week 11 - SMC`** (Pak Surya); Dong et al. (2022); Passarella et al. (2026).
 
 ### 6.4 Mengapa *Tidak* Menggunakan *Deep Learning* (MLP / CNN / RNN)?
 1. **Bukti Empiris Tabular (*Grinsztajn et al., NeurIPS 2022*):** Dalam benchmark pada 45 dataset tabular, model berbasis pohon (*Random Forest* & *Gradient Boosted Decision Trees*) secara konsisten mengungguli *deep learning* karena: (a) mampu belajar fungsi batas keputusan yang tajam/tidak halus (*piecewise-constant*), (b) lebih kebal terhadap fitur yang kurang informatif/*noise*, dan (c) menghormati orientasi sumbu fitur heterogen (`usia`, `kecepatan`, `kode biner OHE`).
@@ -217,10 +217,12 @@ Oleh karena itu, dipilih **8 kandidat lintas 6 paradigma berbeda** — mencakup 
 4. Dong, S., Khattak, A., Ullah, I., Zhou, J., & Hussain, A. (2022). Predicting and analyzing road traffic injury severity using boosting-based ensemble learning models with SHAPley additive exPlanations. *International Journal of Environmental Research and Public Health*, 19(5), 2925. https://doi.org/10.3390/ijerph19052925
 5. Fiorentini, N., & Losa, M. (2020). Handling imbalanced data in road crash severity prediction by machine learning algorithms. *Infrastructures*, 5(7), 61. https://doi.org/10.3390/infrastructures5070061
 6. Grinsztajn, L., Oyallon, E., & Varoquaux, G. (2022). Why do tree-based models still outperform deep learning on typical tabular data? *Advances in Neural Information Processing Systems (NeurIPS 2022)*, 35, 507–520. https://doi.org/10.52202/068431-0037
-7. Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., & Liu, T.-Y. (2017). LightGBM: A highly efficient gradient boosting decision tree. *Advances in Neural Information Processing Systems (NeurIPS 2017)*, 30, 3146–3154.
-8. Nasution, S. M. (2026). *Materi Kuliah Data Sains dan Analisis: Klasifikasi, Clustering, dan Week 11 - SMC (Evaluasi Performa Model & Ablation Study)*. Telkom University.
-9. Passarella, R., Isbatudinia, I., Marieska, M. D., Kurniawan, D., Rahmat, R. F., & Veny, H. (2026). Evaluation and comparison of classification models for predicting crash severity. *Periodica Polytechnica Transportation Engineering*. https://doi.org/10.3311/PPtr.41673
-10. Saito, T., & Rehmsmeier, M. (2015). The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets. *PLOS ONE*, 10(3), e0118432. https://doi.org/10.1371/journal.pone.0118432
+7. Gupta, U., Varun, M. K., & Srinivasa, G. (2022). A comprehensive study of road traffic accidents: Hotspot analysis and severity prediction using machine learning. *2022 IEEE Bombay Section Signature Conference (IBSSC)*, 1–6. https://doi.org/10.1109/IBSSC56953.2022.10037449
+8. Jain, R., & Bhat, A. (2022). Determining statistically significant road accident spatial hotspots using machine learning approaches. *2022 4th International Conference on Advances in Computing, Communication Control and Networking (ICAC3N)*. https://doi.org/10.1109/icac3n56670.2022.10074260
+9. Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., & Liu, T.-Y. (2017). LightGBM: A highly efficient gradient boosting decision tree. *Advances in Neural Information Processing Systems (NeurIPS 2017)*, 30, 3146–3154.
+10. Nasution, S. M. (2026). *Materi Kuliah Data Sains dan Analisis: Klasifikasi, Clustering, dan Week 11 - SMC (Evaluasi Performa Model & Ablation Study)*. Telkom University.
+11. Passarella, R., Isbatudinia, I., Marieska, M. D., Kurniawan, D., Rahmat, R. F., & Veny, H. (2026). Evaluation and comparison of classification models for predicting crash severity. *Periodica Polytechnica Transportation Engineering*. https://doi.org/10.3311/PPtr.41673
+12. Saito, T., & Rehmsmeier, M. (2015). The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets. *PLOS ONE*, 10(3), e0118432. https://doi.org/10.1371/journal.pone.0118432
 
 ---
 
