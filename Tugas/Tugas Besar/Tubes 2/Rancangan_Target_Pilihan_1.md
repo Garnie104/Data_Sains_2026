@@ -157,7 +157,7 @@ Oleh karena itu, dipilih **8 kandidat lintas 6 paradigma berbeda** — mencakup 
 #### 2. K-Nearest Neighbors (KNN)
 - **Dasar Teori:** *Lazy learner* non-parametrik yang mengklasifikasikan data baru berdasarkan *majority vote* dari $K$ tetangga terdekat menggunakan *Euclidean distance*.
 - **Kesesuaian Dataset & Tujuan:** Karena dataset memiliki fitur spasial (`latitude`, `longitude`) dan profil kemiripan jalan, secara teori insiden serupa cenderung memiliki tingkat keparahan serupa. Diuji **nilai $K$ ganjil** (`3, 5, 7, 9, 11, 15, 21`) lengkap dengan grafik kurva ala *Elbow* sesuai arahan langsung Pak Surya di kuliah Klasifikasi.
-- **Catatan & Risiko:** Wajib `StandardScaler` agar `avg_engine_cc` (`0–48.000`) tidak mendominasi fitur biner (`0/1`). Pada `81.220` baris latih dan ~35+ fitur, KNN rentan *curse of dimensionality* dan **waktu inferensi relatif lambat** dibanding pohon keputusan — diuji juga sebagai evaluasi kelayakan *real-time*.
+- **Catatan & Risiko:** Wajib `StandardScaler` agar `avg_engine_cc` (`0–48.000`) tidak mendominasi fitur biner (`0/1`). Pada `81.218` baris latih dan ~35+ fitur, KNN rentan *curse of dimensionality* dan **waktu inferensi relatif lambat** dibanding pohon keputusan — diuji juga sebagai evaluasi kelayakan *real-time*.
 - **Rujukan:** Materi Kuliah Pak Surya (Klasifikasi); Fiorentini & Losa (2020) [*Infrastructures*]; Passarella et al. (2026) [*Periodica Polytechnica Transportation Engineering*].
 
 #### 3. Decision Tree (CART — *Gini Impurity*)
@@ -177,7 +177,7 @@ Oleh karena itu, dipilih **8 kandidat lintas 6 paradigma berbeda** — mencakup 
 
 #### 6. Support Vector Machine (`LinearSVC` + `CalibratedClassifierCV`)
 - **Dasar Teori:** Mencari *hyperplane* pemisah optimal ($w \cdot x + b = 0$) dengan **margin maksimum** antar kelas, dikendalikan oleh parameter regularisasi **$C$**.
-- **Kesesuaian Dataset & Tujuan:** Pada ukuran data latih **`81.220` baris**, `SVC(kernel='rbf')` memiliki kompleksitas komputasi $O(n^2 \text{ s.d. } n^3)$ yang sangat lambat dan tidak praktis di-tuning dengan `5-Fold CV`. Oleh karena itu dipilih **`LinearSVC`** ($O(n)$, wajib `StandardScaler`) yang dibungkus **`CalibratedClassifierCV`** (*Platt scaling / sigmoid*) agar tetap dapat menghasilkan **probabilitas 3 kelas** untuk perhitungan `PR-AUC`, `ROC-AUC`, dan *gauge* risiko KSI pada aplikasi. Tuning parameter $C \in \{0{,}01,\; 0{,}1,\; 1,\; 10\}$ dilakukan secara eksperimental.
+- **Kesesuaian Dataset & Tujuan:** Pada ukuran data latih **`81.218` baris**, `SVC(kernel='rbf')` memiliki kompleksitas komputasi $O(n^2 \text{ s.d. } n^3)$ yang sangat lambat dan tidak praktis di-tuning dengan `5-Fold CV`. Oleh karena itu dipilih **`LinearSVC`** ($O(n)$, wajib `StandardScaler`) yang dibungkus **`CalibratedClassifierCV`** (*Platt scaling / sigmoid*) agar tetap dapat menghasilkan **probabilitas 3 kelas** untuk perhitungan `PR-AUC`, `ROC-AUC`, dan *gauge* risiko KSI pada aplikasi. Tuning parameter $C \in \{0{,}01,\; 0{,}1,\; 1,\; 10\}$ dilakukan secara eksperimental.
 - **Rujukan:** Materi Kuliah Pak Surya (Klasifikasi); Passarella et al. (2026).
 
 #### 7. `HistGradientBoostingClassifier` (Histogram-Based GBDT, Setara LightGBM)
@@ -200,7 +200,7 @@ Oleh karena itu, dipilih **8 kandidat lintas 6 paradigma berbeda** — mencakup 
 
 | Komponen | Rancangan Teknis | Alasan & Acuan |
 | :--- | :--- | :--- |
-| **Skema Split** | `Stratified Train/Test Split` **80% Latih (`81.220`) : 20% Uji (`20.305`)**, `random_state=42` | Menjaga proporsi `1,43% / 24,81% / 73,76%` tetap identik dan mengunci *test set* murni untuk evaluasi akhir. |
+| **Skema Split** | `Stratified Train/Test Split` **80% Latih (`81.218`) : 20% Uji (`20.305`)**, `random_state=42` *(dari `101.523` baris valid spasial pasca-penghapusan 2 baris tanpa koordinat)* | Menjaga proporsi `1,43% / 24,81% / 73,76%` tetap identik dan mengunci *test set* murni untuk evaluasi akhir. |
 | **Cross-Validation** | **`Stratified 5-Fold CV`** pada data latih (`mean ± std`) + uji stabilitas multi-seed (`42–46`) | Sesuai **Slide 26** Pak Surya untuk mengurangi varians & mencegah *overfitting*; semua *imputer, scaler, encoder, BallTree,* dan *SMOTE* wajib di-*fit* hanya di *train fold*. |
 | **Penanganan *Imbalance*** | Bandingkan: (1) *Default* (tanpa bobot), (2) `class_weight='balanced'`, (3) **SMOTE** (Chawla et al., 2002) *(hanya pada train fold)*, (4) *Threshold Tuning* probabilitas untuk mengoptimalkan $F_2$ | Mencegah model mengabaikan kelas minoritas *Fatal* (`1,43%`). |
 | **Metrik Utama Penentu Model** | **`Macro F2-Score`**, **`Recall Fatal & Serious`**, dan **`PR-AUC (Average Precision)`** | Sesuai **Slide 25 (`Metric untuk Imbalanced Dataset`)** & Saito & Rehmsmeier (2015): *False Negative* pada risiko keselamatan jiwa jauh lebih mahal daripada *False Positive*. |
@@ -226,11 +226,11 @@ Oleh karena itu, dipilih **8 kandidat lintas 6 paradigma berbeda** — mencakup 
 
 ---
 
-## 9. Rencana Tahapan Eksekusi Selanjutnya (Setelah Dokumen Ini Di-ACC)
+## 9. Status Tahapan Eksekusi
 
-> **Catatan Status:** Pada tahap ini **belum ada kode Machine Learning, notebook, maupun paket tambahan yang dibuat atau dipasang**.
+> **Catatan Status:** **Tahap 1** (Notebook ML) dan **Tahap 2** (Web App Streamlit *RoadGuard UK*) sudah selesai dan terverifikasi; **Tahap 3** (Laporan Tubes 2 polos) dan **Tahap 4** (PPT) menunggu pengerjaan berikutnya.
 
-1. **Tahap 1 — Notebook ML & Eksperimen (`Tugas_Besar_2_Modeling_ML.ipynb`):** Reproduksi data + *Feature Engineering* Grup A & Spasial + komparasi 8 model (`5-Fold CV`) + penanganan *imbalance* + tuning hyperparameter + 4 uji *Ablation Study* + seluruh grafik evaluasi standar matplotlib/seaborn + ekspor 1 pipeline terbaik (`.joblib`).
-2. **Tahap 2 — Aplikasi Web *RoadGuard UK* (Streamlit):** 3 Tab (*Peta Risiko & Cuaca Live + Route Scanner + What-If*, *Blackspot Explorer 2025*, *Batch Prediction & Model Audit*) lengkap dengan mode cadangan *offline*.
-3. **Tahap 3 — Laporan Tubes 2 Polos (`.md` → `.docx` → `.pdf`):** Format hitam-putih Times New Roman, tabel garis hitam polos tanpa shading/warna.
-4. **Tahap 4 — Bahan Presentasi PPT & Naskah Tanya-Jawab Pak Surya.**
+1. **Tahap 1 — Selesai (`Tugas_Besar_2_Modeling_ML.ipynb`):** Reproduksi data + *Feature Engineering* Grup A (`ada_supir_*` biner) & Spasial + Clustering (`K-Means` & `DBSCAN`) + komparasi 8 model (`5-Fold CV`) + kalibrasi probabilitas Out-of-Fold + 4 uji *Ablation Study* + seluruh grafik evaluasi `300 DPI` + ekspor 1 pipeline terbaik (`.joblib`).
+2. **Tahap 2 — Selesai (`app_roadguard_uk.py`):** Web App gaya Google Maps Light Mode dengan 4 halaman (`Cek Lokasi`, `Cek Rute` preset & 2 titik bebas, `Peta Zona Rawan`, `Data & Audit Model`), kunci peta Great Britain, blokir luar UK, *snap* nama jalan OSRM, dan mode *offline* cadangan.
+3. **Tahap 3 — Belum dibuat — Laporan Tubes 2 Polos (`.md` → `.docx` → `.pdf`):** Format hitam-putih Times New Roman, tabel garis hitam polos tanpa shading/warna.
+4. **Tahap 4 — Belum dibuat — Bahan Presentasi PPT & Naskah Tanya-Jawab Pak Surya.**

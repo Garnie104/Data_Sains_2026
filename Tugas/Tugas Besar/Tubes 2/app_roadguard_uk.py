@@ -697,6 +697,14 @@ def render_risk_card(pred: dict, uk_avg_ksi: float):
     )
     kelas_id = CLASS_LABELS_ID.get(pred["pred_class"], pred["pred_class"])
 
+    threshold_note = ""
+    if pred["pred_class"] in ("Fatal", "Serious") and p_sli > max(p_ser, p_fat):
+        threshold_note = (
+            '  <div class="rg-footnote" style="margin-top:0.55rem;color:#3C4043;">'
+            '    Ambang peringatan peka keselamatan (Macro F2) aktif: kelas Fatal/Serius dipicu lebih awal '
+            '    karena prevalensi Fatal asli UK hanya 1,4%.'
+            '  </div>'
+        )
     html = (
         f'<div class="rg-card">'
         f'  <span class="rg-pill" style="color:{fg};background:{bg};">RISIKO {lbl}</span>'
@@ -718,6 +726,7 @@ def render_risk_card(pred: dict, uk_avg_ksi: float):
         f'    <span><span class="rg-dot" style="background:#F9AB00;"></span>Serius <b>{p_ser:.1f}%</b></span>'
         f'    <span><span class="rg-dot" style="background:#D93025;"></span>Fatal <b>{p_fat:.1f}%</b></span>'
         f'  </div>'
+        f'{threshold_note}'
         f'  <div class="rg-footnote">'
         f'    Catatan: STATS19 hanya merekam kecelakaan berujung luka. '
         f'    Skor sudah dikalibrasi ke prevalensi asli UK 2025 (conditional severity).'
@@ -725,6 +734,50 @@ def render_risk_card(pred: dict, uk_avg_ksi: float):
         f'</div>'
     )
     st.markdown(html, unsafe_allow_html=True)
+
+
+def render_xai_chart(row: dict, model_bundle: dict, height: int = 290):
+    xai_all = explain_local_ksi(row, model_bundle)
+    xai_sig = xai_all[xai_all["Dampak_KSI_pct"].abs() >= 0.3].tail(6)
+    if xai_sig.empty:
+        st.info("Semua faktor pada kondisi ini berada dekat rata-rata UK (selisih masing-masing kurang dari 0,3% poin).")
+        return
+    up_rows = xai_sig[xai_sig["Dampak_KSI_pct"] > 0].sort_values("Dampak_KSI_pct", ascending=False)
+    dn_rows = xai_sig[xai_sig["Dampak_KSI_pct"] < 0].sort_values("Dampak_KSI_pct", ascending=True)
+    notes = []
+    if not up_rows.empty:
+        notes.append(f"Paling menaikkan risiko: **{up_rows.iloc[0]['Faktor']}** ({up_rows.iloc[0]['Dampak_KSI_pct']:+.1f}% poin)")
+    if not dn_rows.empty:
+        notes.append(f"Paling menurunkan risiko: **{dn_rows.iloc[0]['Faktor']}** ({dn_rows.iloc[0]['Dampak_KSI_pct']:+.1f}% poin)")
+    if notes:
+        st.caption(" | ".join(notes))
+
+    bar_colors = ["#D93025" if v > 0 else "#1E8E3E" for v in xai_sig["Dampak_KSI_pct"]]
+    fig_x = go.Figure(go.Bar(
+        x=xai_sig["Dampak_KSI_pct"],
+        y=xai_sig["Faktor"],
+        orientation="h",
+        marker_color=bar_colors,
+        text=[f"{v:+.1f}%" for v in xai_sig["Dampak_KSI_pct"]],
+        textposition="outside",
+        textfont=dict(color="#202124", size=12),
+    ))
+    max_abs = max(2.0, float(xai_sig["Dampak_KSI_pct"].abs().max()) * 1.28)
+    fig_x.update_layout(
+        height=height,
+        margin=dict(l=10, r=40, t=12, b=32),
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
+        font=dict(color="#202124"),
+        xaxis=dict(
+            range=[-max_abs, max_abs],
+            title="Perubahan skor KSI dibanding rata-rata UK (% poin)",
+            gridcolor="#E8EAED",
+            zerolinecolor="#9AA0A6",
+        ),
+        yaxis=dict(gridcolor="#FFFFFF"),
+    )
+    st.plotly_chart(fig_x, width="stretch")
 
 
 # ==============================================================================
@@ -761,8 +814,15 @@ def main():
                 st.session_state.sel_lat, st.session_state.sel_lon = PRESET_LOCATIONS[preset_name]
             vehicle_choice = st.selectbox("Jenis kendaraan", VEHICLE_OPTIONS, index=0)
             c_s1, c_s2 = st.columns(2)
-            driver_age = c_s1.slider("Usia (th)", 16, 85, 32)
-            gender_choice = c_s2.selectbox("Pengemudi", ["Pria", "Wanita", "Tidak Diketahui"])
+            driver_age = c_s1.slider("Usia (th)", 16, 85, st.session_state.get("shared_age", 32), key="loc_age")
+            gender_choice = c_s2.selectbox(
+                "Pengemudi",
+                ["Pria", "Wanita", "Tidak Diketahui"],
+                index=["Pria", "Wanita", "Tidak Diketahui"].index(st.session_state.get("shared_gender", "Pria")),
+                key="loc_gender",
+            )
+            st.session_state["shared_age"] = int(driver_age)
+            st.session_state["shared_gender"] = gender_choice
             sp_ctx = lookup_spatial_context(st.session_state.sel_lat, st.session_state.sel_lon, spatial_bundle)
             in_gb = is_in_gb_coverage(st.session_state.sel_lat, st.session_state.sel_lon, sp_ctx)
             rp = sp_ctx["road_profile"]
@@ -777,7 +837,7 @@ def main():
                 speed_limit = st.select_slider("Batas kecepatan (mph)", [20, 30, 40, 50, 60, 70], value=default_speed)
                 engine_cc = st.number_input(
                     "Kapasitas mesin (cc)", 0, 12000, DEFAULT_CC_MAP[vehicle_choice],
-                    step=100, key=f"cc_{vehicle_choice}",
+                    step=50, key=f"cc_{vehicle_choice}",
                 )
                 wx_code = st.selectbox(
                     "Cuaca", list(WEATHER_LABELS.keys()),
@@ -815,6 +875,16 @@ def main():
                     st.session_state.pop("custom_route_err", None)
                     st.session_state.pop("last_custom_click", None)
             r_veh = st.selectbox("Jenis kendaraan", ["Mobil / Taksi", "Sepeda Motor", "Truk / Bus", "Sepeda", "Van"])
+            c_r1, c_r2 = st.columns(2)
+            r_age = c_r1.slider("Usia (th)", 16, 85, st.session_state.get("shared_age", 32), key="route_age")
+            r_gender = c_r2.selectbox(
+                "Pengemudi",
+                ["Pria", "Wanita", "Tidak Diketahui"],
+                index=["Pria", "Wanita", "Tidak Diketahui"].index(st.session_state.get("shared_gender", "Pria")),
+                key="route_gender",
+            )
+            st.session_state["shared_age"] = int(r_age)
+            st.session_state["shared_gender"] = r_gender
             r_light = st.selectbox(
                 "Waktu perjalanan", [1, 4, 6],
                 format_func=lambda k: {1: "Siang hari", 4: "Malam berlampu", 6: "Malam tanpa lampu"}[k],
@@ -823,6 +893,11 @@ def main():
                 "Kondisi cuaca", [1, 2],
                 format_func=lambda k: {1: "Cerah / kering", 2: "Hujan / basah"}[k],
             )
+            with st.expander("Kapasitas mesin (cc)", expanded=False):
+                r_cc = st.number_input(
+                    "Kapasitas mesin (cc)", 0, 12000, DEFAULT_CC_MAP[r_veh],
+                    step=50, key=f"route_cc_{r_veh}",
+                )
 
         elif page == "Peta Zona Rawan":
             sev_filter = st.multiselect("Tingkat keparahan", ["Fatal", "Serious"], default=["Fatal", "Serious"])
@@ -1059,6 +1134,11 @@ def main():
                 fg_1, bg_1, _ = RISK_STYLE_MAP[lbl_wi]
                 delta_color = "#D93025" if delta_ksi > 0 else "#137333"
                 delta_word = "naik" if delta_ksi > 0 else "turun"
+                kelas_wi = CLASS_LABELS_ID.get(pred_wi["pred_class"], pred_wi["pred_class"])
+                if lbl_wi != lbl_risk:
+                    cmp_note = f"Level risiko {delta_word} dari {lbl_risk} ke {lbl_wi} ({kelas_wi})"
+                else:
+                    cmp_note = f"Risiko {delta_word} (tetap level {lbl_wi}, {kelas_wi})"
 
                 cmp_html = (
                     f'<div class="rg-cmp-grid">'
@@ -1070,7 +1150,7 @@ def main():
                     f'  <div class="rg-card">'
                     f'    <div class="rg-cmp-label">Setelah Diubah</div>'
                     f'    <div class="rg-cmp-val">{ksi_wi:.1f}% <span style="font-size:1rem;color:{delta_color};font-weight:600;">({delta_ksi:+.1f}% poin)</span></div>'
-                    f'    <div class="rg-cmp-meta"><span class="rg-pill" style="color:{fg_1};background:{bg_1};margin:0.35rem 0 0 0;">{lbl_wi}</span> &nbsp; Risiko {delta_word} menjadi {CLASS_LABELS_ID.get(pred_wi["pred_class"], pred_wi["pred_class"])}</div>'
+                    f'    <div class="rg-cmp-meta"><span class="rg-pill" style="color:{fg_1};background:{bg_1};margin:0.35rem 0 0 0;">{lbl_wi}</span> &nbsp; {cmp_note}</div>'
                     f'  </div>'
                     f'</div>'
                 )
@@ -1128,68 +1208,133 @@ def main():
             active_route_label = f"Ruas pilihan ({pts[0][0]:.4f}, {pts[0][1]:.4f} -> {pts[1][0]:.4f}, {pts[1][1]:.4f})"
 
         coords = r_data["coords"]
-        step = max(1, len(coords) // 14)
-        sample_pts = coords[::step]
-        if sample_pts[-1] != coords[-1]:
-            sample_pts.append(coords[-1])
+        # Maksimal 10 titik merata agar badge bernomor 1..N di peta tetap rapi & tidak menumpuk
+        n_sample = min(10, len(coords))
+        idxs_s = np.linspace(0, len(coords) - 1, n_sample, dtype=int)
+        sample_pts = [coords[k] for k in np.unique(idxs_s)]
 
         now_uk = datetime.now(ZoneInfo("Europe/London"))
         dow_now = ((now_uk.weekday() + 1) % 7) + 1
-        r_cc = DEFAULT_CC_MAP[r_veh]
+        r_hour = 12 if r_light == 1 else 22
 
         seg_rows = []
+        seg_details = []
         for i, (slat, slon) in enumerate(sample_pts):
             sp = lookup_spatial_context(slat, slon, spatial_bundle)
             row_s = build_feature_row(
                 slat, slon, sp, sp["road_profile"]["speed_limit"],
-                r_wx, r_wx, r_light, 12 if r_light == 1 else 22, dow_now, now_uk.month,
-                r_veh, 32, r_cc, "Pria",
+                r_wx, r_wx, r_light, r_hour, dow_now, now_uk.month,
+                r_veh, r_age, r_cc, r_gender,
             )
             pr = predict_row(row_s, model_bundle)
             ksi_s = round(pr["p_ksi"] * 100, 1)
             lvl_s, _ = risk_level_info(ksi_s, pr["pred_class"])
+            area_s = "Urban" if sp["road_profile"]["urban_or_rural_area"] == 1 else "Rural"
+            seg_details.append({"row": row_s, "pred": pr, "sp": sp, "lat": slat, "lon": slon, "area": area_s, "level": lvl_s})
             seg_rows.append({
                 "Segmen": f"Titik {i+1}",
                 "Latitude": round(slat, 4),
                 "Longitude": round(slon, 4),
                 "Batas_mph": int(sp["road_profile"]["speed_limit"]),
-                "Area": "Urban" if sp["road_profile"]["urban_or_rural_area"] == 1 else "Rural",
-                "Hotspot": "Ya" if sp["is_hotspot_dbscan"] else "Tidak",
+                "Area": area_s,
+                "Hotspot_2.5km": "Ya" if sp["is_hotspot_dbscan"] else "Tidak",
+                "Jarak_Hotspot_km": round(sp["dist_to_hotspot_km"], 2),
                 "Insiden_1km": sp["crash_count_1km"],
                 "Level": lvl_s,
                 "Prediksi": pr["pred_class"],
                 "KSI_pct": ksi_s,
+                "Ringan_pct": round(pr["p_slight"] * 100, 1),
+                "Serius_pct": round(pr["p_serious"] * 100, 1),
                 "Fatal_pct": round(pr["p_fatal"] * 100, 1),
             })
         df_segs = pd.DataFrame(seg_rows)
-        worst = df_segs.loc[df_segs["KSI_pct"].idxmax()]
+        worst_idx = int(df_segs["KSI_pct"].idxmax())
+        worst = df_segs.loc[worst_idx]
 
-        st.caption(f"Rute: **{active_route_label}** | Sumber jalur: **{r_data['source']}** | Kendaraan: **{r_veh}**")
+        st.caption(
+            f"Rute: **{active_route_label}** | Jalur: **{r_data['source']}** | "
+            f"Profil: **{r_veh}, {int(r_age)} th, {r_gender}**"
+        )
         m1, m2, m3, m4 = st.columns(4)
-        m1.metric("Jarak", f"{r_data['distance_km']} km")
+        m1.metric("Jarak", f"{r_data['distance_km']:.1f} km")
         m2.metric("Estimasi waktu", f"{int(r_data['duration_min'])} menit")
         m3.metric("Rata-rata KSI rute", f"{df_segs['KSI_pct'].mean():.1f}%")
         m4.metric("Segmen paling rawan", f"{worst['Segmen']} ({worst['KSI_pct']:.1f}%)")
 
-        mid_lat = float(np.mean([p[0] for p in sample_pts]))
-        mid_lon = float(np.mean([p[1] for p in sample_pts]))
-        zoom_rt = 12 if r_data["distance_km"] < 8 else (10 if r_data["distance_km"] < 30 else 8)
-        rmap = make_gb_map([mid_lat, mid_lon], zoom=zoom_rt, min_zoom=6)
+        # Pilihan segmen yang sedang disorot (default otomatis ke segmen paling rawan)
+        seg_options = list(range(len(df_segs)))
+        def _fmt_seg(idx: int) -> str:
+            rr = df_segs.loc[idx]
+            tag = " — Paling Rawan" if idx == worst_idx else (" — Awal" if idx == 0 else (" — Tujuan" if idx == len(df_segs) - 1 else ""))
+            return f"{rr['Segmen']}{tag} ({rr['KSI_pct']:.1f}% KSI • {rr['Level']})"
+
+        route_sig = (active_route_label, len(df_segs), worst_idx)
+        if st.session_state.get("route_sel_sig") != route_sig:
+            st.session_state["route_sel_sig"] = route_sig
+            st.session_state["route_sel_val"] = worst_idx
+
+        cur_sel_default = min(int(st.session_state.get("route_sel_val", worst_idx)), len(df_segs) - 1)
+        # Key menyertakan hash skor agar label dropdown (% KSI) selalu segar saat input sidebar berubah
+        opts_key = f"route_sel_{active_route_label}_{r_veh}_{r_age}_{r_gender}_{r_cc}_{r_light}_{r_wx}"
+        sel_idx = st.selectbox(
+            "Pilih titik segmen pada rute untuk melihat detail & alasan risikonya:",
+            seg_options,
+            index=cur_sel_default,
+            format_func=_fmt_seg,
+            key=opts_key,
+        )
+        st.session_state["route_sel_val"] = int(sel_idx)
+
+        # Bangun peta rute dengan fit_bounds rapat & marker bernomor 1..N
+        all_lats = [p[0] for p in sample_pts]
+        all_lons = [p[1] for p in sample_pts]
+        mid_lat, mid_lon = float(np.mean(all_lats)), float(np.mean(all_lons))
+        rmap = make_gb_map([mid_lat, mid_lon], zoom=10, min_zoom=6)
         for i in range(len(sample_pts) - 1):
             ksi_seg = max(df_segs.loc[i, "KSI_pct"], df_segs.loc[i + 1, "KSI_pct"])
             pred_seg = df_segs.loc[i, "Prediksi"] if df_segs.loc[i, "KSI_pct"] >= df_segs.loc[i + 1, "KSI_pct"] else df_segs.loc[i + 1, "Prediksi"]
             _, sc = risk_level_info(ksi_seg, pred_seg)
             folium.PolyLine(
-                [sample_pts[i], sample_pts[i + 1]], color=sc, weight=6, opacity=0.85,
-                tooltip=f"Segmen {i+1}-{i+2}: KSI {ksi_seg:.1f}%",
+                [sample_pts[i], sample_pts[i + 1]], color=sc, weight=6, opacity=0.82,
+                tooltip=f"Segmen {i+1} ke {i+2}: KSI {ksi_seg:.1f}%",
             ).add_to(rmap)
-        folium.Marker(sample_pts[0], popup="Awal", icon=folium.Icon(color="green", icon="play")).add_to(rmap)
-        folium.Marker(sample_pts[-1], popup="Tujuan", icon=folium.Icon(color="blue", icon="flag")).add_to(rmap)
-        folium.Marker(
-            [worst["Latitude"], worst["Longitude"]],
-            popup=f"Paling rawan: {worst['KSI_pct']:.1f}% ({worst['Level']})",
-            icon=folium.Icon(color="red", icon="warning-sign"),
-        ).add_to(rmap)
+
+        for i, (slat, slon) in enumerate(sample_pts):
+            rr = df_segs.loc[i]
+            _, mc = risk_level_info(rr["KSI_pct"], rr["Prediksi"])
+            is_sel = (i == sel_idx)
+            size = 28 if is_sel else 21
+            border = "3px solid #202124" if is_sel else "2px solid #FFFFFF"
+            z_off = 1000 if is_sel else (500 if i == worst_idx else 100)
+            shadow = "0 2px 8px rgba(0,0,0,0.45)" if is_sel else "0 1px 4px rgba(0,0,0,0.32)"
+            badge_html = (
+                f'<div style="width:{size}px;height:{size}px;border-radius:50%;'
+                f'background:{mc};border:{border};box-shadow:{shadow};'
+                f'color:#FFFFFF;font-family:sans-serif;font-weight:700;'
+                f'font-size:{12 if is_sel else 10}px;display:flex;align-items:center;'
+                f'justify-content:center;">{i+1}</div>'
+            )
+            tag_lbl = " (Awal)" if i == 0 else (" (Tujuan)" if i == len(sample_pts) - 1 else "")
+            if i == worst_idx:
+                tag_lbl += " [Paling Rawan]"
+            tip = (
+                f"Titik {i+1}{tag_lbl} | {rr['Level']} | KSI {rr['KSI_pct']:.1f}% "
+                f"(Ringan {rr['Ringan_pct']:.1f}%, Serius {rr['Serius_pct']:.1f}%, Fatal {rr['Fatal_pct']:.1f}%) | "
+                f"{rr['Batas_mph']} mph {rr['Area']}"
+            )
+            folium.Marker(
+                [slat, slon],
+                tooltip=tip,
+                popup=folium.Popup(tip, max_width=280),
+                icon=folium.DivIcon(
+                    html=badge_html,
+                    icon_size=(size, size),
+                    icon_anchor=(size // 2, size // 2),
+                ),
+                z_index_offset=z_off,
+            ).add_to(rmap)
+
+        rmap.fit_bounds([[min(all_lats), min(all_lons)], [max(all_lats), max(all_lons)]], padding=(28, 28))
 
         if route_mode == "Rute preset populer":
             st_folium(rmap, height=450, use_container_width=True, returned_objects=[], key=f"route_map_{route_name}")
@@ -1208,8 +1353,53 @@ def main():
                         st.session_state.pop("custom_route_err", None)
                         st.rerun()
 
-        st.markdown("#### Rincian risiko per segmen (diurutkan dari paling rawan)")
-        st.dataframe(df_segs.sort_values("KSI_pct", ascending=False), width="stretch", hide_index=True)
+        st.caption("Angka 1 sampai N pada peta menandai urutan titik segmen; lingkaran berbingkai hitam tebal adalah titik yang sedang ditampilkan detailnya di bawah.")
+
+        tab_det, tab_tbl = st.tabs(["Detail Segmen Terpilih", "Tabel Semua Segmen"])
+        with tab_det:
+            sd = seg_details[sel_idx]
+            rr_sel = df_segs.loc[sel_idx]
+            sn_sel = snap_to_road(sd["lat"], sd["lon"], live_mode=live_mode)
+            rname_sel = f"{sn_sel['road_name']} • " if sn_sel["road_name"] and sn_sel["snap_dist_m"] <= 500 else ""
+            hs_txt = (
+                f"Hotspot DBSCAN 2,5 km ({rr_sel['Insiden_1km']} insiden / 1 km, jarak core {rr_sel['Jarak_Hotspot_km']:.2f} km)"
+                if rr_sel["Hotspot_2.5km"] == "Ya"
+                else f"Di luar hotspot ({rr_sel['Insiden_1km']} insiden / 1 km)"
+            )
+            st.markdown(
+                f'<div class="rg-strip">'
+                f'  <span><b>{rr_sel["Segmen"]}</b>: {rname_sel}{sd["lat"]:.4f}, {sd["lon"]:.4f}</span>'
+                f'  <span class="rg-strip-sep">|</span>'
+                f'  <span>Jalan: <b>{rr_sel["Batas_mph"]} mph, {sd["area"]}</b></span>'
+                f'  <span class="rg-strip-sep">|</span>'
+                f'  <span>Zona: <b>{hs_txt}</b></span>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+            cd_card, cd_xai = st.columns([1.0, 1.35], gap="large")
+            with cd_card:
+                render_risk_card(sd["pred"], uk_avg_ksi)
+            with cd_xai:
+                st.markdown("#### Faktor Penyebab Risiko pada Segmen Ini")
+                render_xai_chart(sd["row"], model_bundle, height=300)
+
+        with tab_tbl:
+            st.caption("Keterangan: `Hotspot (2,5 km)` memakai radius klaster DBSCAN `eps = 2,5 km`, sedangkan `Insiden (1 km)` menghitung kejadian tepat dalam radius `1 km`.")
+            st.dataframe(
+                df_segs.sort_values("KSI_pct", ascending=False),
+                width="stretch",
+                hide_index=True,
+                column_config={
+                    "Batas_mph": st.column_config.NumberColumn("Batas (mph)"),
+                    "KSI_pct": st.column_config.NumberColumn("KSI (%)", format="%.1f%%"),
+                    "Ringan_pct": st.column_config.NumberColumn("Ringan (%)", format="%.1f%%"),
+                    "Serius_pct": st.column_config.NumberColumn("Serius (%)", format="%.1f%%"),
+                    "Fatal_pct": st.column_config.NumberColumn("Fatal (%)", format="%.1f%%"),
+                    "Jarak_Hotspot_km": st.column_config.NumberColumn("Jarak ke Core Hotspot", format="%.2f km"),
+                    "Hotspot_2.5km": st.column_config.TextColumn("Hotspot (2,5 km)"),
+                    "Insiden_1km": st.column_config.NumberColumn("Insiden (1 km)"),
+                },
+            )
 
     # ==================================================================
     # HALAMAN 3: PETA ZONA RAWAN (CLUSTERING)
@@ -1261,9 +1451,27 @@ def main():
 
         t_top, t_fig = st.tabs(["Top 10 Zona Hotspot", "Grafik Evaluasi Clustering"])
         with t_top:
+            top10_df = hs_sum[
+                ["rank", "dbscan_cluster", "jumlah_ksi", "jumlah_fatal", "pct_fatal", "lat_center", "lon_center", "speed_dominan"]
+            ].head(10).rename(columns={
+                "rank": "Peringkat",
+                "dbscan_cluster": "Klaster",
+                "jumlah_ksi": "Jumlah KSI",
+                "jumlah_fatal": "Jumlah Fatal",
+                "pct_fatal": "Fatal (%)",
+                "lat_center": "Latitude",
+                "lon_center": "Longitude",
+                "speed_dominan": "Kecepatan Dominan (mph)",
+            })
             st.dataframe(
-                hs_sum[["rank", "dbscan_cluster", "jumlah_ksi", "jumlah_fatal", "pct_fatal", "lat_center", "lon_center", "speed_dominan"]].head(10),
-                width="stretch", hide_index=True,
+                top10_df,
+                width="stretch",
+                hide_index=True,
+                column_config={
+                    "Fatal (%)": st.column_config.NumberColumn(format="%.2f%%"),
+                    "Latitude": st.column_config.NumberColumn(format="%.4f"),
+                    "Longitude": st.column_config.NumberColumn(format="%.4f"),
+                },
             )
         with t_fig:
             gc1, gc2 = st.columns(2)
@@ -1327,10 +1535,28 @@ def main():
                         f"Selesai memprediksi {len(res):,} baris. "
                         f"Rata-rata KSI: {res['P_KSI_%'].mean():.1f}% | Fatal: {res['P_Fatal_%'].mean():.1f}%."
                     )
-                    show_cols = ["Prediksi", "P_KSI_%", "P_Fatal_%", "P_Serious_%", "P_Slight_%", "speed_limit", "urban_or_rural_area"]
+                    disp = pd.DataFrame({
+                        "Prediksi": res["Prediksi"],
+                        "P_KSI_%": res["P_KSI_%"],
+                        "P_Fatal_%": res["P_Fatal_%"],
+                        "P_Serious_%": res["P_Serious_%"],
+                        "P_Slight_%": res["P_Slight_%"],
+                        "Kecepatan (mph)": res["speed_limit"],
+                        "Area": res["urban_or_rural_area"].map({1: "Urban", 2: "Rural"}).fillna("Lainnya"),
+                    })
                     if "collision_severity" in res.columns:
-                        show_cols.append("collision_severity")
-                    st.dataframe(res[show_cols].head(25), width="stretch", hide_index=True)
+                        disp["Aktual_2025"] = res["collision_severity"].map({1: "Fatal", 2: "Serious", 3: "Slight"}).fillna("?")
+                    st.dataframe(
+                        disp.head(25),
+                        width="stretch",
+                        hide_index=True,
+                        column_config={
+                            "P_KSI_%": st.column_config.NumberColumn("KSI (%)", format="%.1f%%"),
+                            "P_Fatal_%": st.column_config.NumberColumn("Fatal (%)", format="%.1f%%"),
+                            "P_Serious_%": st.column_config.NumberColumn("Serius (%)", format="%.1f%%"),
+                            "P_Slight_%": st.column_config.NumberColumn("Ringan (%)", format="%.1f%%"),
+                        },
+                    )
                     st.download_button(
                         "Unduh hasil prediksi (.csv)",
                         data=res.to_csv(index=False).encode("utf-8"),
@@ -1373,7 +1599,7 @@ def main():
             g_files = [
                 ("03_komparasi_8_model_cv.png", "Komparasi 8 kandidat model (5-Fold CV)"),
                 ("04_hyperparameter_tuning.png", "Kurva tuning hyperparameter"),
-                ("05_ablation_study.png", "4 uji ablation study (Slide 48)"),
+                ("05_ablation_study.png", "4 uji ablation study (fitur, top-K, imbalance, ensemble)"),
                 ("06_confusion_matrix_final.png", "Confusion matrix 3x3: default vs terbaik"),
                 ("07_roc_pr_curves_final.png", "Kurva ROC-AUC dan PR-AUC (test set)"),
                 ("08_feature_importance_final.png", "Top 15 permutation feature importance"),
