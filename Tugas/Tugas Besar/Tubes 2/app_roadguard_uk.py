@@ -354,16 +354,43 @@ def get_uk_percentile(ksi_pct: float, model_bundle: dict) -> int:
     return int(np.clip(np.searchsorted(pcts, ksi_pct), 1, 99))
 
 
+GB_MAP_BOUNDS = {"min_lat": 49.5, "max_lat": 61.0, "min_lon": -8.5, "max_lon": 2.2}
+
+
+def make_gb_map(center, zoom: int = 11, min_zoom: int = 6):
+    return folium.Map(
+        location=center,
+        zoom_start=zoom,
+        min_zoom=min_zoom,
+        max_bounds=True,
+        tiles="OpenStreetMap",
+        **GB_MAP_BOUNDS,
+    )
+
+
+def haversine_km(p1, p2) -> float:
+    lat1, lon1, lat2, lon2 = map(np.radians, [p1[0], p1[1], p2[0], p2[1]])
+    dlat, dlon = lat2 - lat1, lon2 - lon1
+    a = np.sin(dlat / 2) ** 2 + np.cos(lat1) * np.cos(lat2) * np.sin(dlon / 2) ** 2
+    return float(2 * EARTH_RADIUS_KM * np.arcsin(np.sqrt(a)))
+
+
+def is_in_gb_coverage(lat: float, lon: float, sp_ctx: dict) -> bool:
+    return (49.8 <= lat <= 60.9) and (-7.8 <= lon <= 2.0) and (sp_ctx["nearest_dist_km"] <= 10.0)
+
+
 def lookup_spatial_context(lat: float, lon: float, spatial_bundle: dict) -> dict:
     """Cari profil jalan terdekat, kepadatan insiden 1 km, dan status hotspot DBSCAN."""
     pt_rad = np.radians([[lat, lon]])
     tree_all = spatial_bundle["balltree_all"]
     dist_rad, idx = tree_all.query(pt_rad, k=1)
+    nearest_idx = int(idx[0, 0])
     nearest_dist_km = float(dist_rad[0, 0] * EARTH_RADIUS_KM)
+    nearest_lat, nearest_lon = np.degrees(tree_all.data[nearest_idx])
     cnt_1km = int(tree_all.query_radius(pt_rad, r=1.0 / EARTH_RADIUS_KM, count_only=True)[0])
 
     cols = spatial_bundle["road_profile_cols"]
-    vals = spatial_bundle["road_profiles"][int(idx[0, 0])]
+    vals = spatial_bundle["road_profiles"][nearest_idx]
     profile = {c: int(v) for c, v in zip(cols, vals)}
 
     core_tree = spatial_bundle["core_tree"]
@@ -373,6 +400,8 @@ def lookup_spatial_context(lat: float, lon: float, spatial_bundle: dict) -> dict
 
     return {
         "nearest_dist_km": nearest_dist_km,
+        "nearest_lat": float(nearest_lat),
+        "nearest_lon": float(nearest_lon),
         "crash_count_1km": cnt_1km,
         "local_crash_density_1km": float(np.log1p(cnt_1km)),
         "is_hotspot_dbscan": is_hotspot,
@@ -450,6 +479,73 @@ def fetch_live_weather(lat: float, lon: float, urban_code: int, live_mode: bool 
     except Exception:
         fallback["source"] = "Offline fallback (API timeout)"
         return fallback
+
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def snap_to_road(lat: float, lon: float, live_mode: bool = True) -> dict:
+    """Tempelkan koordinat ke jalan terdekat dan ambil nama jalan via OSRM nearest (1 call cepat)."""
+    fallback = {
+        "snapped_lat": float(lat),
+        "snapped_lon": float(lon),
+        "road_name": "",
+        "snap_dist_m": 0.0,
+        "source": "Koordinat langsung (offline)",
+    }
+    if not live_mode:
+        return fallback
+    try:
+        url = f"https://router.project-osrm.org/nearest/v1/driving/{lon:.5f},{lat:.5f}?number=1"
+        r = requests.get(url, timeout=3)
+        r.raise_for_status()
+        wps = r.json().get("waypoints", [])
+        if not wps:
+            return fallback
+        wp = wps[0]
+        slon, slat = wp["location"]
+        return {
+            "snapped_lat": float(slat),
+            "snapped_lon": float(slon),
+            "road_name": str(wp.get("name") or "").strip(),
+            "snap_dist_m": float(wp.get("distance", 0.0)),
+            "source": "OSRM nearest",
+        }
+    except Exception:
+        fallback["source"] = "Koordinat langsung (API timeout)"
+        return fallback
+
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def get_custom_route(p_start: tuple, p_end: tuple, live_mode: bool = True) -> dict:
+    """Ambil jalur aspal asli antara 2 titik bebas di UK via OSRM (dengan fallback garis lurus)."""
+    if live_mode:
+        try:
+            url = (
+                f"https://router.project-osrm.org/route/v1/driving/"
+                f"{p_start[1]:.5f},{p_start[0]:.5f};{p_end[1]:.5f},{p_end[0]:.5f}"
+                "?overview=simplified&geometries=geojson"
+            )
+            r = requests.get(url, timeout=4)
+            r.raise_for_status()
+            rt = r.json()["routes"][0]
+            coords = [[c[1], c[0]] for c in rt["geometry"]["coordinates"]]
+            return {
+                "coords": coords,
+                "distance_km": round(rt["distance"] / 1000.0, 2),
+                "duration_min": max(1.0, round(rt["duration"] / 60.0, 0)),
+                "source": "OSRM live",
+            }
+        except Exception:
+            pass
+    # Fallback offline: interpolasi 10 titik lurus
+    lats = np.linspace(p_start[0], p_end[0], 10)
+    lons = np.linspace(p_start[1], p_end[1], 10)
+    dist_km = haversine_km(p_start, p_end)
+    return {
+        "coords": [[float(a), float(b)] for a, b in zip(lats, lons)],
+        "distance_km": round(dist_km, 2),
+        "duration_min": max(1.0, round(dist_km / 0.8, 0)),
+        "source": "Estimasi garis lurus (offline)",
+    }
 
 
 @st.cache_data(ttl=1800, show_spinner=False)
@@ -668,11 +764,12 @@ def main():
             driver_age = c_s1.slider("Usia (th)", 16, 85, 32)
             gender_choice = c_s2.selectbox("Pengemudi", ["Pria", "Wanita", "Tidak Diketahui"])
             sp_ctx = lookup_spatial_context(st.session_state.sel_lat, st.session_state.sel_lon, spatial_bundle)
+            in_gb = is_in_gb_coverage(st.session_state.sel_lat, st.session_state.sel_lon, sp_ctx)
             rp = sp_ctx["road_profile"]
             live_mode_val = st.session_state.get("live_mode_toggle", True)
             wx_info = fetch_live_weather(
                 st.session_state.sel_lat, st.session_state.sel_lon,
-                rp["urban_or_rural_area"], live_mode=live_mode_val,
+                rp["urban_or_rural_area"], live_mode=(live_mode_val and in_gb),
             )
 
             with st.expander("Ubah kondisi jalan & cuaca", expanded=False):
@@ -704,7 +801,19 @@ def main():
                 )
 
         elif page == "Cek Rute":
-            route_name = st.selectbox("Pilih rute UK", list(CACHED_ROUTES.keys()), index=0)
+            route_mode = st.radio(
+                "Mode rute",
+                ["Rute preset populer", "Pilih 2 titik bebas di peta UK"],
+            )
+            if route_mode == "Rute preset populer":
+                route_name = st.selectbox("Pilih rute UK", list(CACHED_ROUTES.keys()), index=0)
+            else:
+                if "custom_pts" not in st.session_state:
+                    st.session_state.custom_pts = []
+                if st.button("Reset titik rute", width="stretch"):
+                    st.session_state.custom_pts = []
+                    st.session_state.pop("custom_route_err", None)
+                    st.session_state.pop("last_custom_click", None)
             r_veh = st.selectbox("Jenis kendaraan", ["Mobil / Taksi", "Sepeda Motor", "Truk / Bus", "Sepeda", "Van"])
             r_light = st.selectbox(
                 "Waktu perjalanan", [1, 4, 6],
@@ -740,6 +849,57 @@ def main():
         lat, lon = st.session_state.sel_lat, st.session_state.sel_lon
         st.markdown('<h1 class="rg-page-title">Cek Risiko Lokasi</h1>', unsafe_allow_html=True)
 
+        if not in_gb:
+            col_map, col_card = st.columns([1.75, 1.0], gap="large")
+            with col_map:
+                m_out = make_gb_map([53.5, -1.8], zoom=6, min_zoom=6)
+                folium.Marker(
+                    [lat, lon],
+                    popup=f"Di luar jangkauan ({lat:.4f}, {lon:.4f})",
+                    icon=folium.Icon(color="gray", icon="ban-circle"),
+                ).add_to(m_out)
+                map_out = st_folium(
+                    m_out, height=480, use_container_width=True,
+                    returned_objects=["last_clicked"], key="risk_point_map",
+                )
+                if map_out and map_out.get("last_clicked"):
+                    clat = map_out["last_clicked"]["lat"]
+                    clon = map_out["last_clicked"]["lng"]
+                    if abs(clat - lat) > 1e-4 or abs(clon - lon) > 1e-4:
+                        st.session_state.sel_lat = clat
+                        st.session_state.sel_lon = clon
+                        st.rerun()
+                st.caption("Peta dikunci pada wilayah Inggris Raya (Great Britain). Klik daratan UK untuk melihat prediksi.")
+
+            with col_card:
+                out_html = (
+                    '<div class="rg-card">'
+                    '  <span class="rg-pill" style="color:#3C4043;background:#F1F3F4;">DI LUAR JANGKAUAN DATA UK</span>'
+                    '  <div class="rg-score" style="font-size:1.75rem;margin-top:0.2rem;">Prediksi dinonaktifkan</div>'
+                    f'  <div class="rg-score-sub">Koordinat ({lat:.4f}, {lon:.4f}) berada <b>{sp_ctx["nearest_dist_km"]:.1f} km</b> '
+                    '  dari titik jalan terdekat pada dataset STATS19 Great Britain (Inggris, Skotlandia, dan Wales).</div>'
+                    '  <div class="rg-divider"></div>'
+                    '  <div class="rg-footnote" style="margin-top:0;">'
+                    '    Untuk menjaga akurasi ilmiah, model tidak menampilkan skor risiko di area laut, Irlandia Utara, atau negara lain.'
+                    '  </div>'
+                    '</div>'
+                )
+                st.markdown(out_html, unsafe_allow_html=True)
+                st.markdown("<div style='height:0.65rem'></div>", unsafe_allow_html=True)
+                if st.button("Pindahkan ke jalan UK terdekat", type="primary", width="stretch"):
+                    st.session_state.sel_lat = sp_ctx["nearest_lat"]
+                    st.session_state.sel_lon = sp_ctx["nearest_lon"]
+                    st.rerun()
+                if st.button("Kembali ke London", width="stretch"):
+                    st.session_state.sel_lat, st.session_state.sel_lon = 51.5074, -0.1278
+                    st.rerun()
+            return
+
+        snap = snap_to_road(lat, lon, live_mode=live_mode)
+        pin_lat = snap["snapped_lat"] if snap["snap_dist_m"] <= 500 else lat
+        pin_lon = snap["snapped_lon"] if snap["snap_dist_m"] <= 500 else lon
+        road_name_txt = f"{snap['road_name']} • " if snap["road_name"] and snap["snap_dist_m"] <= 500 else ""
+
         hotspot_label = (
             f"Hotspot DBSCAN ({sp_ctx['crash_count_1km']} insiden / 1 km)"
             if sp_ctx["is_hotspot_dbscan"]
@@ -748,7 +908,7 @@ def main():
         area_label = "Urban" if urban_code == 1 else "Rural"
         strip_html = (
             f'<div class="rg-strip">'
-            f'  <span>Koordinat: <b>{lat:.4f}, {lon:.4f}</b></span>'
+            f'  <span>Lokasi: <b>{road_name_txt}{pin_lat:.4f}, {pin_lon:.4f}</b></span>'
             f'  <span class="rg-strip-sep">|</span>'
             f'  <span>Cuaca ({wx_info["source"]}): <b>{wx_info["temp_c"]:.1f} C, angin {wx_info["wind_kmh"]:.0f} km/j</b></span>'
             f'  <span class="rg-strip-sep">|</span>'
@@ -759,11 +919,8 @@ def main():
         )
         st.markdown(strip_html, unsafe_allow_html=True)
 
-        if sp_ctx["nearest_dist_km"] > 2.0:
-            st.warning(f"Titik berjarak {sp_ctx['nearest_dist_km']:.1f} km dari jalan utama STATS19 terdekat (kemungkinan laut atau hutan).")
-
         row_cur = build_feature_row(
-            lat, lon, sp_ctx, speed_limit, wx_code, surf_code, light_code,
+            pin_lat, pin_lon, sp_ctx, speed_limit, wx_code, surf_code, light_code,
             wx_info["hour"], wx_info["day_of_week"], wx_info["month"],
             vehicle_choice, driver_age, engine_cc, gender_choice,
             road_override={"urban_or_rural_area": urban_code},
@@ -775,18 +932,22 @@ def main():
         col_map, col_card = st.columns([1.75, 1.0], gap="large")
         with col_map:
             pin_color = "red" if sp_ctx["is_hotspot_dbscan"] else "blue"
-            m = folium.Map(location=[lat, lon], zoom_start=11, tiles="OpenStreetMap")
+            m = make_gb_map([pin_lat, pin_lon], zoom=12, min_zoom=6)
+            popup_txt = snap["road_name"] if snap["road_name"] else f"{pin_lat:.4f}, {pin_lon:.4f}"
             folium.Marker(
-                [lat, lon],
-                popup=f"{lat:.4f}, {lon:.4f}",
+                [pin_lat, pin_lon],
+                popup=popup_txt,
+                tooltip=f"Pin menempel ke jalan: {popup_txt}",
                 icon=folium.Icon(color=pin_color, icon="info-sign"),
             ).add_to(m)
             folium.Circle(
-                [lat, lon],
+                [pin_lat, pin_lon],
                 radius=1000,
                 color="#D93025" if sp_ctx["is_hotspot_dbscan"] else "#1A73E8",
                 fill=True,
-                fill_opacity=0.10,
+                fill_opacity=0.08,
+                weight=1.5,
+                tooltip="Radius 1 km (area hitung kepadatan insiden historis)",
             ).add_to(m)
             map_out = st_folium(
                 m, height=480, use_container_width=True,
@@ -795,11 +956,11 @@ def main():
             if map_out and map_out.get("last_clicked"):
                 clat = map_out["last_clicked"]["lat"]
                 clon = map_out["last_clicked"]["lng"]
-                if abs(clat - st.session_state.sel_lat) > 1e-4 or abs(clon - st.session_state.sel_lon) > 1e-4:
+                if abs(clat - lat) > 1e-4 or abs(clon - lon) > 1e-4:
                     st.session_state.sel_lat = clat
                     st.session_state.sel_lon = clon
                     st.rerun()
-            st.caption("Klik sembarang titik di peta untuk memindahkan lokasi dan memperbarui prediksi secara otomatis.")
+            st.caption("Klik titik di jalan Inggris untuk menempelkan pin otomatis. Untuk memindai sepanjang ruas jalan tertentu, gunakan menu Cek Rute -> Pilih 2 titik bebas.")
 
         with col_card:
             render_risk_card(pred, uk_avg_ksi)
@@ -919,8 +1080,53 @@ def main():
     # HALAMAN 2: CEK RUTE (KOTA A -> KOTA B)
     # ==================================================================
     elif page == "Cek Rute":
-        st.markdown('<h1 class="rg-page-title">Cek Risiko Rute Perjalanan</h1>', unsafe_allow_html=True)
-        r_data = get_route_data(route_name, live_mode=live_mode)
+        st.markdown('<h1 class="rg-page-title">Cek Risiko Rute & Ruas Jalan</h1>', unsafe_allow_html=True)
+
+        if route_mode == "Rute preset populer":
+            r_data = get_route_data(route_name, live_mode=live_mode)
+            active_route_label = route_name
+        else:
+            pts = st.session_state.get("custom_pts", [])
+            if st.session_state.get("custom_route_err"):
+                st.warning(st.session_state["custom_route_err"])
+
+            if len(pts) < 2:
+                step_msg = (
+                    "Langkah 1 dari 2: klik titik AWAL ruas jalan di peta Inggris."
+                    if len(pts) == 0
+                    else f"Langkah 2 dari 2: titik awal tersimpan ({pts[0][0]:.4f}, {pts[0][1]:.4f}). Sekarang klik titik AKHIR ruas jalan."
+                )
+                st.info(step_msg)
+                center = pts[0] if len(pts) == 1 else [52.5, -1.5]
+                zoom = 12 if len(pts) == 1 else 6
+                cmap = make_gb_map(center, zoom=zoom, min_zoom=6)
+                if len(pts) == 1:
+                    folium.Marker(pts[0], popup="Awal", icon=folium.Icon(color="green", icon="play")).add_to(cmap)
+                c_out = st_folium(
+                    cmap, height=480, use_container_width=True,
+                    returned_objects=["last_clicked"], key="custom_route_map",
+                )
+                if c_out and c_out.get("last_clicked"):
+                    clk = (round(c_out["last_clicked"]["lat"], 5), round(c_out["last_clicked"]["lng"], 5))
+                    if clk != st.session_state.get("last_custom_click"):
+                        st.session_state["last_custom_click"] = clk
+                        sp_chk = lookup_spatial_context(clk[0], clk[1], spatial_bundle)
+                        if not is_in_gb_coverage(clk[0], clk[1], sp_chk):
+                            st.session_state["custom_route_err"] = (
+                                f"Titik ({clk[0]:.4f}, {clk[1]:.4f}) berada di luar jangkauan data STATS19 UK "
+                                f"({sp_chk['nearest_dist_km']:.1f} km dari jalan UK terdekat). Silakan klik daratan Inggris."
+                            )
+                        else:
+                            st.session_state.pop("custom_route_err", None)
+                            sn = snap_to_road(clk[0], clk[1], live_mode=live_mode)
+                            pt_add = (sn["snapped_lat"], sn["snapped_lon"]) if sn["snap_dist_m"] <= 500 else clk
+                            st.session_state["custom_pts"] = pts + [pt_add]
+                        st.rerun()
+                return
+
+            r_data = get_custom_route(pts[0], pts[1], live_mode=live_mode)
+            active_route_label = f"Ruas pilihan ({pts[0][0]:.4f}, {pts[0][1]:.4f} -> {pts[1][0]:.4f}, {pts[1][1]:.4f})"
+
         coords = r_data["coords"]
         step = max(1, len(coords) // 14)
         sample_pts = coords[::step]
@@ -958,7 +1164,7 @@ def main():
         df_segs = pd.DataFrame(seg_rows)
         worst = df_segs.loc[df_segs["KSI_pct"].idxmax()]
 
-        st.caption(f"Rute: **{route_name}** | Sumber polyline: **{r_data['source']}** | Kendaraan: **{r_veh}**")
+        st.caption(f"Rute: **{active_route_label}** | Sumber jalur: **{r_data['source']}** | Kendaraan: **{r_veh}**")
         m1, m2, m3, m4 = st.columns(4)
         m1.metric("Jarak", f"{r_data['distance_km']} km")
         m2.metric("Estimasi waktu", f"{int(r_data['duration_min'])} menit")
@@ -967,7 +1173,8 @@ def main():
 
         mid_lat = float(np.mean([p[0] for p in sample_pts]))
         mid_lon = float(np.mean([p[1] for p in sample_pts]))
-        rmap = folium.Map(location=[mid_lat, mid_lon], zoom_start=8, tiles="OpenStreetMap")
+        zoom_rt = 12 if r_data["distance_km"] < 8 else (10 if r_data["distance_km"] < 30 else 8)
+        rmap = make_gb_map([mid_lat, mid_lon], zoom=zoom_rt, min_zoom=6)
         for i in range(len(sample_pts) - 1):
             ksi_seg = max(df_segs.loc[i, "KSI_pct"], df_segs.loc[i + 1, "KSI_pct"])
             pred_seg = df_segs.loc[i, "Prediksi"] if df_segs.loc[i, "KSI_pct"] >= df_segs.loc[i + 1, "KSI_pct"] else df_segs.loc[i + 1, "Prediksi"]
@@ -983,7 +1190,23 @@ def main():
             popup=f"Paling rawan: {worst['KSI_pct']:.1f}% ({worst['Level']})",
             icon=folium.Icon(color="red", icon="warning-sign"),
         ).add_to(rmap)
-        st_folium(rmap, height=450, use_container_width=True, returned_objects=[], key=f"route_map_{route_name}")
+
+        if route_mode == "Rute preset populer":
+            st_folium(rmap, height=450, use_container_width=True, returned_objects=[], key=f"route_map_{route_name}")
+        else:
+            c_out = st_folium(rmap, height=450, use_container_width=True, returned_objects=["last_clicked"], key="custom_route_map_done")
+            st.caption("Klik titik baru di peta untuk memulai pemilihan ruas jalan lain, atau tekan Reset titik rute di sidebar.")
+            if c_out and c_out.get("last_clicked"):
+                clk = (round(c_out["last_clicked"]["lat"], 5), round(c_out["last_clicked"]["lng"], 5))
+                if clk != st.session_state.get("last_custom_click"):
+                    st.session_state["last_custom_click"] = clk
+                    sp_chk = lookup_spatial_context(clk[0], clk[1], spatial_bundle)
+                    if is_in_gb_coverage(clk[0], clk[1], sp_chk):
+                        sn = snap_to_road(clk[0], clk[1], live_mode=live_mode)
+                        pt_add = (sn["snapped_lat"], sn["snapped_lon"]) if sn["snap_dist_m"] <= 500 else clk
+                        st.session_state["custom_pts"] = [pt_add]
+                        st.session_state.pop("custom_route_err", None)
+                        st.rerun()
 
         st.markdown("#### Rincian risiko per segmen (diurutkan dari paling rawan)")
         st.dataframe(df_segs.sort_values("KSI_pct", ascending=False), width="stretch", hide_index=True)
@@ -1024,7 +1247,7 @@ def main():
         if only_hotspot:
             fdf = fdf[fdf["dbscan_cluster"] != -1]
 
-        bmap = folium.Map(location=[52.8, -1.5], zoom_start=6, tiles="OpenStreetMap")
+        bmap = make_gb_map([52.8, -1.5], zoom=6, min_zoom=6)
         for r in fdf.head(1500).itertuples():
             col_m = "#D93025" if r.severity == "Fatal" else "#EA580C"
             folium.CircleMarker(
