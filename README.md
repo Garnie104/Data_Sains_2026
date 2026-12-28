@@ -59,9 +59,12 @@ Platform analisis risiko keparahan kecelakaan jalan raya Inggris dua tahap (*two
         ├── Tugas_Besar_2_Modeling_ML.ipynb # Notebook utama (Colab-ready, ter-eksekusi)
         ├── app_roadguard_uk.py             # Web App Streamlit (4 halaman bersih)
         ├── requirements.txt                # Dependensi aplikasi web
-        ├── Rancangan_Target_Pilihan_1.md   # Dokumen rancangan & daftar 12 referensi ilmiah
+        ├── Rancangan_Target_Pilihan_1.md   # Dokumen rancangan & daftar 11 referensi ilmiah
+        ├── Laporan_Tugas_Besar_2_RoadGuard_UK.md   # Sumber Markdown laporan final Tubes 2
+        ├── Laporan_Tugas_Besar_2_RoadGuard_UK.docx # Laporan final DOCX (gaya polos Tubes 1)
+        ├── Laporan_Tugas_Besar_2_RoadGuard_UK.pdf  # Laporan final PDF (21 halaman, 13 tabel, 14 gambar)
         ├── model_terbaik/                  # roadguard_best_model.joblib (7.24 MB), spatial_index.joblib (1.25 MB), test_sample_2025.csv
-        └── output_grafik/                  # 8 grafik evaluasi & ablation study (300 DPI)
+        └── output_grafik/                  # 10 grafik evaluasi/EDA (300 DPI) + 4 screenshot aplikasi web
 ```
 
 ---
@@ -84,8 +87,8 @@ Platform analisis risiko keparahan kecelakaan jalan raya Inggris dua tahap (*two
    ```
 
 Aplikasi memiliki 4 halaman navigasi di sidebar:
-- **Cek Lokasi:** Klik titik di peta UK (atau pilih lokasi preset), cuaca live via *Open-Meteo API*, kartu risiko KSI terkalibrasi, tab *Faktor Penyebab* (XAI lokal), dan tab *Simulasi Ubah Kondisi (What-If)*.
-- **Cek Rute:** Pemindaian risiko segmen jalan Kota A -> Kota B via *OSRM API* (dilengkapi cache *offline* untuk 5 rute populer UK).
+- **Cek Lokasi:** Klik titik di peta UK (terkunci di batas daratan GB dengan blokir luar UK >10 km), *snap* nama jalan asli via *OSRM nearest*, cuaca live via *Open-Meteo API*, kartu risiko KSI terkalibrasi, tab *Faktor Penyebab* (XAI lokal *grouped perturbation*), dan tab *Simulasi Ubah Kondisi (What-If)*.
+- **Cek Rute:** Pemindaian 5 rute preset populer maupun mode *pilih 2 titik bebas di peta UK* via *OSRM API* (hingga 10 marker segmen bernomor, profil pengemudi tersinkron, serta *Detail Segmen Terpilih* dengan Risk Card & XAI).
 - **Peta Zona Rawan:** Eksplorasi `68` zona hotspot KSI hasil `DBSCAN` dan pembanding `K-Means` beserta filter keparahan & jenis kendaraan.
 - **Data & Audit Model:** Prediksi *batch* CSV, inspeksi kasus *test set* satu per satu, tabel komparasi 8 model, dan 6 grafik evaluasi/*ablation study*.
 

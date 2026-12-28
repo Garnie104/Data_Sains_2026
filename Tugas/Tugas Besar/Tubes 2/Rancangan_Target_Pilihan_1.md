@@ -228,9 +228,9 @@ Oleh karena itu, dipilih **8 kandidat lintas 6 paradigma berbeda** — mencakup 
 
 ## 9. Status Tahapan Eksekusi
 
-> **Catatan Status:** **Tahap 1** (Notebook ML) dan **Tahap 2** (Web App Streamlit *RoadGuard UK*) sudah selesai dan terverifikasi; **Tahap 3** (Laporan Tubes 2 polos) dan **Tahap 4** (PPT) menunggu pengerjaan berikutnya.
+> **Catatan Status:** **Tahap 1** (Notebook ML), **Tahap 2** (Web App Streamlit *RoadGuard UK*), dan **Tahap 3** (Laporan Tubes 2 polos `.md`/`.docx`/`.pdf`) sudah selesai dan terverifikasi; **Tahap 4** (PPT & naskah tanya-jawab) menunggu pengerjaan berikutnya.
 
 1. **Tahap 1 — Selesai (`Tugas_Besar_2_Modeling_ML.ipynb`):** Reproduksi data + *Feature Engineering* Grup A (`ada_supir_*` biner) & Spasial + Clustering (`K-Means` & `DBSCAN`) + komparasi 8 model (`5-Fold CV`) + kalibrasi probabilitas Out-of-Fold + 4 uji *Ablation Study* + seluruh grafik evaluasi `300 DPI` + ekspor 1 pipeline terbaik (`.joblib`).
 2. **Tahap 2 — Selesai (`app_roadguard_uk.py`):** Web App gaya Google Maps Light Mode dengan 4 halaman (`Cek Lokasi`, `Cek Rute` preset & 2 titik bebas, `Peta Zona Rawan`, `Data & Audit Model`), kunci peta Great Britain, blokir luar UK, *snap* nama jalan OSRM, dan mode *offline* cadangan.
-3. **Tahap 3 — Belum dibuat — Laporan Tubes 2 Polos (`.md` → `.docx` → `.pdf`):** Format hitam-putih Times New Roman, tabel garis hitam polos tanpa shading/warna.
+3. **Tahap 3 — Selesai (`Laporan_Tugas_Besar_2_RoadGuard_UK.md`, `.docx`, `.pdf`):** **21 halaman**, **13 tabel**, **14 gambar** (10 grafik evaluasi/EDA + 4 screenshot Chrome *live*), format hitam-putih Times New Roman polos sesuai template Tubes 1.
 4. **Tahap 4 — Belum dibuat — Bahan Presentasi PPT & Naskah Tanya-Jawab Pak Surya.**
